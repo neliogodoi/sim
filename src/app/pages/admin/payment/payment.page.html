@@ -1,4 +1,6 @@
-@let wedding = activeWedding$ | async;
+@let state = activeWedding$ | async;
+@let wedding = state?.wedding;
+@let billing = state?.billing;
 
 <main class="payment-page">
 	<section class="payment-hero">
@@ -9,11 +11,11 @@
 
 	@if (wedding) {
 	<section class="payment-card">
-		<div class="payment-status" [class.payment-status-active]="isPremium(wedding)">
+		<div class="payment-status" [class.payment-status-active]="isPremium(billing)">
 			<span>Status</span>
-			<strong>{{ billingStatus(wedding) }}</strong>
-			@if (wedding.billing?.premiumUntil) {
-			<small>Válido até {{ wedding.billing?.premiumUntil | date: 'dd/MM/yyyy' }}</small>
+			<strong>{{ billingStatus(billing) }}</strong>
+			@if (billing?.premiumUntil) {
+			<small>Válido até {{ billing?.premiumUntil | date: 'dd/MM/yyyy' }}</small>
 			}
 		</div>
 
@@ -26,7 +28,7 @@
 			<strong>{{ planPrice | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
 		</div>
 
-		@if (isPremium(wedding)) {
+		@if (isPremium(billing)) {
 		<a class="primary-action" routerLink="/admin">Ir para o painel</a>
 		} @else {
 		<button class="primary-action" type="button" [disabled]="isCheckoutLoading" (click)="startCheckout(wedding)">

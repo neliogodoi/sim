@@ -3,7 +3,7 @@
     <main class="admin-page more-admin-page">
       <h1>Mais</h1>
       <div class="list-stack">
-        <a class="info-card link-card" [routerLink]="adminLink('tema')" [class.demo-disabled]="isDemoMode()" [attr.aria-disabled]="isDemoMode()">
+        <a class="info-card link-card" [routerLink]="isDemoMode() ? null : adminLink('tema')" [class.demo-disabled]="isDemoMode()" [attr.aria-disabled]="isDemoMode()">
           <span class="more-item-icon" aria-hidden="true"><app-icon name="color-palette-outline" /></span>
           <div class="more-item-copy">
             <h2>Tema</h2>
@@ -19,7 +19,7 @@
         </a>
         <a
           class="info-card link-card"
-          [routerLink]="adminLink('configuracoes')"
+          [routerLink]="isDemoMode() ? null : adminLink('configuracoes')"
           [class.demo-disabled]="isDemoMode()"
           [attr.aria-disabled]="isDemoMode()"
         >

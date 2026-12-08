@@ -1,6 +1,5 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { Auth, authState } from '@angular/fire/auth';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom, switchMap } from 'rxjs';
@@ -20,7 +19,6 @@ import { FloatingAddButtonComponent } from '../../../shared/ui/floating-add-butt
   styleUrl: './guests.page.css',
 })
 export class GuestsPage {
-  private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly weddingContextService = inject(WeddingContextService);
   private readonly weddingService = inject(WeddingService);
@@ -46,11 +44,6 @@ export class GuestsPage {
     }
 
     const weddingId = await firstValueFrom(this.weddingId$);
-    const user = await firstValueFrom(authState(this.auth));
-    if (user) {
-      await this.weddingService.ensureOwner(user.uid, weddingId);
-    }
-
     const payload = {
       weddingId,
       name: this.name.trim(),

@@ -13,7 +13,7 @@ export const premiumGuard: CanActivateFn = () => {
 	const weddingService = inject(WeddingService);
 	const weddingId = weddingContextService.currentAdminWeddingId();
 
-	return weddingService.wedding$(weddingId).pipe(
+	return weddingService.billing$(weddingId).pipe(
 		take(1),
 		map((wedding) => {
 			if (billingService.isPremium(wedding)) {

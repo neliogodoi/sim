@@ -7,7 +7,50 @@ service cloud.firestore {
 
     function isOwner(weddingId) {
       return signedIn()
-        && exists(/databases/$(database)/documents/weddings/$(weddingId)/owners/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/weddings/$(weddingId)/owners/$(request.auth.uid))
+        && get(/databases/$(database)/documents/weddings/$(weddingId)).data.ownerUid == request.auth.uid;
+    }
+
+    function ownsWeddingDocument(weddingId) {
+      return signedIn()
+        && getAfter(/databases/$(database)/documents/weddings/$(weddingId)).data.ownerUid == request.auth.uid;
+    }
+
+    function canOwnerWriteWedding(weddingId) {
+      return !isDefaultWedding(weddingId) && isOwner(weddingId);
+    }
+
+    function validPublicGuest(weddingId) {
+      return request.resource.data.keys().hasOnly([
+          'weddingId', 'name', 'phone', 'groupName', 'guestCount', 'rsvpStatus',
+          'rsvpCompanions', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.weddingId == weddingId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.groupName is string
+        && request.resource.data.groupName.size() <= 120
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 1
+        && request.resource.data.guestCount <= 20
+        && request.resource.data.rsvpStatus in ['confirmed', 'declined', 'maybe']
+        && request.resource.data.rsvpCompanions is int
+        && request.resource.data.rsvpCompanions == request.resource.data.guestCount - 1;
+    }
+
+    function validPublicMessage(weddingId) {
+      return request.resource.data.keys().hasOnly(['weddingId', 'guestName', 'content', 'isVisible', 'createdAt'])
+        && request.resource.data.weddingId == weddingId
+        && request.resource.data.guestName is string
+        && request.resource.data.guestName.size() > 0
+        && request.resource.data.guestName.size() <= 100
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0
+        && request.resource.data.content.size() <= 1000
+        && request.resource.data.isVisible == true;
     }
 
     function isPublished(weddingId) {
@@ -28,34 +71,57 @@ service cloud.firestore {
 
     match /weddings/{weddingId} {
       allow read: if isDefaultWedding(weddingId) || resource.data.status == 'published' || isOwner(weddingId);
-      allow create: if signedIn();
-      allow update, delete: if isOwner(weddingId);
+      allow create: if signedIn() && !isDefaultWedding(weddingId)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'slug', 'status', 'coupleNames', 'eventDate', 'coverImageUrl',
+          'welcomeMessage', 'sharedAlbumUrl', 'ceremonyAddress', 'ceremonyMapUrl',
+          'receptionAddress', 'receptionMapUrl', 'locations', 'theme', 'createdAt', 'updatedAt'
+        ]);
+      allow update: if canOwnerWriteWedding(weddingId)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['billing', 'ownerUid']);
+      allow delete: if canOwnerWriteWedding(weddingId);
 
       match /owners/{uid} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && !isDefaultWedding(weddingId) && request.auth.uid == uid && ownsWeddingDocument(weddingId);
+        allow update, delete: if false;
+      }
+
+      match /billing/{billingId} {
+        allow read: if billingId == 'current' && canOwnerWriteWedding(weddingId);
+        allow write: if false;
       }
 
       match /guests/{guestId} {
         allow get: if canReadWedding(weddingId);
         allow list: if isDefaultWedding(weddingId) || isOwner(weddingId);
-        allow create, update: if canPublicWriteWedding(weddingId) || isOwner(weddingId);
-        allow delete: if isOwner(weddingId);
+        allow create: if canOwnerWriteWedding(weddingId) || (canPublicWriteWedding(weddingId) && validPublicGuest(weddingId));
+        allow update: if canOwnerWriteWedding(weddingId) || (
+          canPublicWriteWedding(weddingId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'phone', 'guestCount', 'rsvpStatus', 'rsvpCompanions', 'updatedAt'
+          ])
+          && validPublicGuest(weddingId)
+        );
+        allow delete: if canOwnerWriteWedding(weddingId);
       }
 
       match /scheduleItems/{itemId} {
         allow read: if canReadWedding(weddingId);
-        allow write: if isOwner(weddingId);
+        allow write: if canOwnerWriteWedding(weddingId);
       }
 
       match /giftLinks/{giftId} {
         allow read: if canReadWedding(weddingId);
-        allow write: if isOwner(weddingId);
+        allow write: if canOwnerWriteWedding(weddingId);
       }
 
       match /weddingParty/{memberId} {
         allow read: if canReadWedding(weddingId);
-        allow create, delete: if isOwner(weddingId);
-        allow update: if isOwner(weddingId)
+        allow create, delete: if canOwnerWriteWedding(weddingId);
+        allow update: if canOwnerWriteWedding(weddingId)
           || (
             canPublicWriteWedding(weddingId)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitationStatus', 'respondedAt'])
@@ -65,14 +131,14 @@ service cloud.firestore {
 
       match /entranceSongs/{songId} {
         allow read: if canReadWedding(weddingId);
-        allow write: if isOwner(weddingId);
+        allow write: if canOwnerWriteWedding(weddingId);
       }
 
       match /importantPeople/{personId} {
         allow get: if canReadWedding(weddingId);
         allow list: if isDefaultWedding(weddingId) || isOwner(weddingId);
-        allow create, delete: if isOwner(weddingId);
-        allow update: if isOwner(weddingId)
+        allow create, delete: if canOwnerWriteWedding(weddingId);
+        allow update: if canOwnerWriteWedding(weddingId)
           || (
             canPublicWriteWedding(weddingId)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitationStatus', 'respondedAt'])
@@ -82,13 +148,13 @@ service cloud.firestore {
 
       match /vendors/{vendorId} {
         allow read: if isDefaultWedding(weddingId) || isOwner(weddingId);
-        allow write: if isOwner(weddingId);
+        allow write: if canOwnerWriteWedding(weddingId);
       }
 
       match /messages/{messageId} {
         allow read: if isDefaultWedding(weddingId) || isOwner(weddingId) || (canReadWedding(weddingId) && resource.data.isVisible == true);
-        allow create: if canPublicWriteWedding(weddingId);
-        allow update, delete: if isOwner(weddingId);
+        allow create: if canPublicWriteWedding(weddingId) && validPublicMessage(weddingId);
+        allow update, delete: if canOwnerWriteWedding(weddingId);
       }
     }
 

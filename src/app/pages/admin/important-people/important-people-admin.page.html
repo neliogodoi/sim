@@ -46,6 +46,7 @@
             emptyDescription="Toque para enviar uma foto. URLs manuais nao sao usadas."
             [disabled]="isDemoMode()"
             [uploading]="isUploadingPhoto"
+            [error]="uploadError"
             (fileSelected)="uploadPhoto($event)"
           />
           <label>

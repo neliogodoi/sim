@@ -27,6 +27,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 					<small>{{ emptyDescription }}</small>
 				</button>
 			}
+
+			@if (error) {
+				<p class="ds-image-upload-error" role="alert">{{ error }}</p>
+			}
 		</div>
 	`,
 	styles: [
@@ -110,6 +114,12 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 				font-weight: 900;
 			}
 
+			.ds-image-upload-error {
+				margin: 0;
+				color: var(--color-danger, #a3212b);
+				font-weight: 700;
+			}
+
 			.ds-image-upload-empty:disabled,
 			.ds-image-upload-change:disabled {
 				cursor: not-allowed;
@@ -125,5 +135,6 @@ export class ImageUploadFieldComponent {
 	@Input() emptyDescription = 'Toque para escolher uma foto do dispositivo.';
 	@Input() disabled = false;
 	@Input() uploading = false;
+	@Input() error = '';
 	@Output() readonly fileSelected = new EventEmitter<Event>();
 }

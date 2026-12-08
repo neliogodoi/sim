@@ -1,51 +1,34 @@
-# Acesso, limitações e dívida técnica
+# Acesso, limitações e migração
 
 [Índice geral](../../README.md)
 
-Esta análise descreve [firestore.rules](../../firestore.rules) e o cliente presentes no repositório em 28/09/2026. Não foi conferida a versão das regras implantadas, nem o código dos endpoints externos. Os problemas abaixo estão documentados, não corrigidos.
+Este guia descreve as regras e o cliente no repositório. Não comprova que as regras tenham sido publicadas nem que o backend externo esteja atualizado.
 
-## Regras atuais
+## Regras implementadas
 
-`isOwner` verifica a existência de `weddings/{id}/owners/{uid}` para o usuário autenticado. `canReadWedding` aceita `default`, casamento publicado ou proprietário. Escrita pública aceita casamento publicado diferente de `default`.
+`isOwner` exige o documento `owners/{uid}` e `ownerUid` correspondente no casamento. O cliente só cria casamento com seu próprio UID como proprietário; criação, vínculo e índice do usuário são gravados em lote. O cliente não pode transferir ou alterar o proprietário. `default` é somente leitura em todas as coleções.
 
 | Recurso | Leitura | Escrita |
 | --- | --- | --- |
-| Casamento | `default`, publicado ou proprietário | Criação por autenticado; alteração/exclusão por proprietário |
-| Proprietários | Usuário autenticado no próprio UID | Mesmo critério, sem exigir vínculo anterior |
-| Convidados | Documento individual: quem lê casamento; lista: proprietário ou `default` | Criação/alteração pública se publicado e não default, ou por proprietário; exclusão por proprietário |
-| Agenda, presentes, músicas | Quem lê casamento | Proprietário |
-| Padrinhos | Quem lê casamento | Proprietário; público pode alterar apenas resposta/data com status permitido |
-| Pessoas especiais | Documento individual: quem lê casamento; lista: proprietário ou `default` | Proprietário; mesma exceção pública de resposta/data |
-| Fornecedores | Proprietário ou `default` | Proprietário |
-| Recados | Proprietário, `default` ou mensagem visível de casamento legível | Criação pública se publicado e não default; alteração/exclusão por proprietário |
-| Índice `userWeddings` | Próprio usuário, nas subcoleções | Próprio usuário ou proprietário do casamento, conforme operação; gravação valida `weddingId` |
+| Casamento | `default`, publicado ou proprietário | Criação autenticada com `ownerUid` próprio; atualização pelo dono sem billing/ownerUid |
+| Proprietários | Próprio UID | Criação vinculada ao `ownerUid`; atualização e exclusão negadas ao cliente |
+| Cobrança | Proprietário | Escrita negada ao cliente em `billing/current` |
+| Convidados | Documento individual: quem lê casamento; lista: proprietário ou demo | RSVP público com campos e contagens validados; administração pelo proprietário |
+| Agenda, presentes, músicas, padrinhos e pessoas | Conforme status público e regras por coleção | Proprietário; respostas públicas de convite limitadas a status/data |
+| Recados | Proprietário, demo ou recado visível em casamento publicado | Criação pública com limites de conteúdo; moderação pelo proprietário |
+| Índice `userWeddings` | Próprio usuário | Índice próprio ou do proprietário; não concede acesso por si só |
 
-O documento pai `userWeddings/{uid}` não é acessível; a permissão está em sua subcoleção. O restante do banco é negado pelo catch-all.
+## Limites e migração
 
-## Problemas de autorização identificados
+- O backend de cobrança Cloudflare está em [workers/asaas](../../workers/asaas/README.md). Ele valida o Firebase ID token e propriedade, define preço no servidor, consulta Asaas e atualiza `billing/current` via conta de serviço; o webhook valida `asaas-access-token` e deduplica eventos em D1. Ainda precisa ser configurado e implantado com secrets e D1 de cada ambiente. O cliente Firestore não pode escrever em `billing/current`.
+- Antes de publicar regras novas, faça backup e rode `FIREBASE_PROJECT_ID=<projeto> npm run migrate:security:dry-run`. O script define `ownerUid` quando existe exatamente um proprietário e move o `billing` antigo para `billing/current`. Registros sem dono único aparecem para tratamento manual. Revise toda a saída antes de aplicar com `FIREBASE_PROJECT_ID=<projeto> npm run migrate:security`.
+- Links individuais de RSVP continuam sendo um fator de posse: quem souber o ID pode responder, limitado aos campos e quantidades aceitos. Regras não implementam moderação, CAPTCHA nem rate limit de recados.
+- O endpoint Asaas deve autenticar `Authorization: Bearer` e o webhook deve validar `asaas-access-token` e deduplicar eventos. Redirecionamento do checkout não confirma pagamento.
+- O token R2 continua visível no bundle frontend e deve ser tratado como público; controles contra abuso pertencem ao endpoint de upload.
+- O convite de padrinhos usa `bypassSecurityTrustHtml` com SVG de template local. Não aceite SVG/HTML arbitrário sem revisar sanitização.
 
-1. **Propriedade sem vínculo prévio.** A regra de `owners/{uid}` permite a qualquer usuário autenticado gravar o próprio UID sob qualquer casamento. Como `isOwner` depende apenas desse documento, a regra permite obter os privilégios correspondentes. `ensureOwner` é chamado por fluxos do cliente. A concessão de propriedade precisa ser restrita antes de confiar no isolamento entre casais.
-2. **Cobrança modificável pelo proprietário.** A atualização do casamento não restringe campos; `billing` está no mesmo documento. O guard premium é somente cliente e usa esse campo. Falta uma fronteira de escrita confiável para o estado de pagamento.
-3. **Alteração pública ampla de convidados.** Em casamentos publicados, `create/update` não restringe campos, quantidade ou identidade do autor. Ter o ID de um convite permite alterar seu documento dentro dessas regras; o link não é autenticação do convidado.
-4. **Campos públicos no documento do casamento.** Um casamento publicado permite ler todo o documento, incluindo eventual `billing` e IDs de cobrança. As regras não oferecem leitura parcial de campos.
-5. **Recados sem validação de conteúdo nas regras.** O cliente envia mensagens visíveis, e as regras de criação não limitam o payload. Não há moderação prévia ou limitação de frequência implementada nessas regras.
-6. **Demo não é imutável globalmente.** `default` bloqueia a exceção de escrita pública, mas proprietários ainda podem escrever. Configurações e tema não têm bloqueio uniforme de demo e podem chamar `ensureOwner` se houver sessão autenticada.
+## Validação
 
-## Integrações e fronteiras
+`npm test` executa testes das regras no Firebase Emulator Suite para anônimo, proprietário, usuário sem vínculo, dados públicos, RSVP, recados e demo. Isso não valida o serviço Asaas nem prova que regras remotas foram publicadas.
 
-- `R2_UPLOAD_TOKEN` é incorporado ao bundle: não é segredo de servidor. O endpoint externo precisa impor seus próprios controles.
-- As chamadas de cobrança não enviam explicitamente token Firebase. Não há backend aqui para confirmar autorização, propriedade, verificação de valores ou webhooks.
-- O convite de padrinhos usa `bypassSecurityTrustHtml` em SVG construído a partir de template local. Não amplie a origem para HTML/SVG arbitrário sem rever sanitização.
-- Bloqueios de botão, guards, IDs no localStorage e validações de formulário não substituem autorização remota.
-
-## Outras limitações
-
-- Não há testes automatizados/configuração de emuladores. Compilar não valida permissões.
-- Criação de casamento, proprietário e índice não é atômica.
-- Erros de leitura podem virar dados vazios e prejudicar diagnóstico/bootstrap.
-- Páginas públicas de agenda, padrinhos e músicas existem sem rotas ativas.
-- Relatório soma registros sem deduplicação e inclui convidados recusados no total.
-- Datas são strings, com suporte legado em alguns pontos; não há formato único imposto pelas regras.
-- Desenvolvimento e produção apontam para o mesmo Firebase, e demo usa documentos reais.
-
-Ao tratar estes itens, mantenha separados o comportamento atual, a correção proposta e a validação realizada. Para regras, cubra anônimo, proprietário e usuário sem vínculo em ambiente isolado antes de publicar.
+Outras limitações existentes: leituras do serviço convertem erros em `[]`/`undefined`; não há paginação nem exclusão em cascata; páginas públicas de agenda, padrinhos e músicas não têm rotas ativas; o relatório pode contar pessoas repetidas e inclui recusados no total.

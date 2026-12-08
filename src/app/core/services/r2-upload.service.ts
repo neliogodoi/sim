@@ -22,6 +22,10 @@ export class R2UploadService {
       throw new Error('Selecione um arquivo de imagem.');
     }
 
+    if (file.size === 0) {
+      throw new Error('A imagem está vazia. Selecione o arquivo novamente.');
+    }
+
     if (file.size > 5 * 1024 * 1024) {
       throw new Error('A imagem deve ter no maximo 5 MB.');
     }
@@ -56,7 +60,32 @@ export class R2UploadService {
       throw new Error(data.error || 'Nao foi possivel enviar a imagem.');
     }
 
+    await this.verifyUploadedImage(data.url);
     return data.url;
+  }
+
+  private verifyUploadedImage(url: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      const timeoutId = window.setTimeout(() => {
+        image.src = '';
+        reject(new Error('Não foi possível confirmar a imagem enviada. Tente enviar novamente.'));
+      }, 15_000);
+
+      image.onload = () => {
+        window.clearTimeout(timeoutId);
+        if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+          resolve();
+        } else {
+          reject(new Error('O arquivo salvo no R2 está vazio ou inválido. Tente enviar novamente.'));
+        }
+      };
+      image.onerror = () => {
+        window.clearTimeout(timeoutId);
+        reject(new Error('O arquivo salvo no R2 está vazio ou inválido. Tente enviar novamente.'));
+      };
+      image.src = url;
+    });
   }
 
   private async readResponse(response: Response): Promise<Partial<R2UploadResponse> & { error?: string }> {

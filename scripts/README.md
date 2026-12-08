@@ -12,4 +12,10 @@ Execute a partir da raiz. `npm start`, `npm run build` e `npm run watch` já cha
 
 O parser ignora linhas vazias/comentários, separa no primeiro `=` e remove aspas das extremidades. Não implementa interpolação de variáveis, valores multilinha nem toda a sintaxe de bibliotecas dotenv.
 
+`npm start` executa Firebase Auth e Firestore Emulator no projeto isolado `demo-sim`. `npm test` roda `scripts/firestore-rules.test.mjs` contra o emulador.
+
+`migrate-firestore-security.mjs` tem modo dry-run por padrão. Ele usa Firebase Admin SDK e Application Default Credentials para identificar casamentos com exatamente um proprietário, preencher `ownerUid` e mover billing legado para uma subcoleção privada. Defina `FIREBASE_PROJECT_ID` explicitamente; revise o relatório antes de usar `npm run migrate:security` para aplicar. O script não é chamado automaticamente.
+
 O arquivo gerado e `.env` são ignorados pelo Git. Não versionar valores reais. Consulte os [contratos de integração](../src/environments/README.md).
+
+Os comandos `billing:*` gerenciam o Worker em [workers/asaas](../workers/asaas/README.md): desenvolvimento local, verificação TypeScript, migrações D1 e deploy. Deploy e migração remota exigem configurar explicitamente a conta Cloudflare e os secrets do ambiente.

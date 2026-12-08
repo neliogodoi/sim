@@ -8,7 +8,7 @@
   "start_url": "./",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "favicon.png",
       "sizes": "48x48",
       "type": "image/x-icon"
     }

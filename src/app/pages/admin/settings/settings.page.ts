@@ -1,6 +1,5 @@
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { Auth } from '@angular/fire/auth';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
@@ -26,7 +25,6 @@ export class SettingsPage implements OnInit {
 	private readonly weddingContextService = inject(WeddingContextService);
 	private readonly weddingService = inject(WeddingService);
 	private readonly r2UploadService = inject(R2UploadService);
-	private readonly auth = inject(Auth);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly changeDetectorRef = inject(ChangeDetectorRef);
 	private readonly toastService = inject(ToastService);
@@ -62,10 +60,9 @@ export class SettingsPage implements OnInit {
 	}
 
 	async save(): Promise<void> {
-		const uid = this.auth.currentUser?.uid;
 		const weddingId = this.weddingContextService.currentAdminWeddingId();
-		if (uid) {
-			await this.weddingService.ensureOwner(uid, weddingId);
+		if (this.isDemoMode()) {
+			return;
 		}
 
 		const locations = this.normalizedLocations();
@@ -132,6 +129,9 @@ export class SettingsPage implements OnInit {
 	}
 
 	protected async uploadCoverImage(event: Event): Promise<void> {
+		if (this.isDemoMode()) {
+			return;
+		}
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
 		if (!file) {
@@ -160,15 +160,14 @@ export class SettingsPage implements OnInit {
 	}
 
 	private async saveCoverImageUrl(coverImageUrl: string): Promise<void> {
-		const uid = this.auth.currentUser?.uid;
 		const weddingId = this.weddingContextService.currentAdminWeddingId();
-		if (uid) {
-			await this.weddingService.ensureOwner(uid, weddingId);
-		}
-
 		await this.weddingService.saveWedding({
 			coverImageUrl,
 		}, weddingId);
+	}
+
+	protected isDemoMode(): boolean {
+		return location.pathname.startsWith('/demo') || location.pathname.startsWith('/default/admin');
 	}
 
 	private applyWedding(wedding: Wedding): void {

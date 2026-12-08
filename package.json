@@ -3,10 +3,20 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "node scripts/generate-env.mjs && ng serve",
+    "start": "node scripts/generate-env.mjs && firebase emulators:exec --project demo-sim --only auth,firestore \"ng serve\"",
     "build": "node scripts/generate-env.mjs && ng build",
     "watch": "node scripts/generate-env.mjs && ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "npm run test:rules",
+    "test:rules": "firebase emulators:exec --project demo-sim --only firestore \"node --test scripts/firestore-rules.test.mjs\"",
+    "migrate:security:dry-run": "node scripts/migrate-firestore-security.mjs",
+    "migrate:security": "node scripts/migrate-firestore-security.mjs --apply",
+    "billing:dev": "wrangler dev --config workers/asaas/wrangler.jsonc",
+    "billing:prepare-firebase-secret": "node scripts/prepare-cloudflare-firebase-secret.mjs",
+    "billing:typecheck": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022 --types @cloudflare/workers-types --skipLibCheck workers/asaas/src/index.ts",
+    "billing:bootstrap": "wrangler deploy --config workers/asaas/wrangler.bootstrap.jsonc",
+    "billing:deploy": "wrangler deploy --config workers/asaas/wrangler.jsonc",
+    "billing:d1:migrate:local": "wrangler d1 migrations apply sim-asaas-billing --local --config workers/asaas/wrangler.jsonc",
+    "billing:d1:migrate:remote": "wrangler d1 migrations apply sim-asaas-billing --remote --config workers/asaas/wrangler.jsonc"
   },
   "private": true,
   "packageManager": "npm@10.9.2",
@@ -30,8 +40,13 @@
     "@angular/build": "^21.2.14",
     "@angular/cli": "^21.2.14",
     "@angular/compiler-cli": "^21.2.0",
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/qrcode": "^1.5.6",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^14.27.0",
     "prettier": "^3.8.1",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "wrangler": "^4.171.1"
   }
 }

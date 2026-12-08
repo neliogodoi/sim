@@ -6,8 +6,10 @@
 
 1. Instale dependências com `npm ci` a partir do lockfile.
 2. Crie `.env` a partir do exemplo se necessário e configure as integrações.
-3. Confira o projeto Firebase dos dois arquivos de ambiente antes de ações com escrita; não há isolamento automático entre desenvolvimento e produção.
+3. `npm start` inicia Auth/Firestore Emulator no projeto isolado `demo-sim`; builds de produção não usam emuladores.
 4. Execute `npm start` e abra `http://localhost:4200`.
+
+O Worker Cloudflare de cobrança tem fluxo de desenvolvimento separado: configure `workers/asaas/.dev.vars`, aplique a migração D1 local e execute `npm run billing:dev`. Use projeto Firebase de teste e Asaas Sandbox; detalhes em [workers/asaas](../../workers/asaas/README.md).
 
 O CLI instalado aceita Node `^20.19.0 || ^22.12.0 || >=24.0.0`; o gerenciador declarado é npm 10.9.2. Para configuração detalhada, veja [ambientes](../../src/environments/README.md).
 
@@ -15,15 +17,15 @@ O CLI instalado aceita Node `^20.19.0 || ^22.12.0 || >=24.0.0`; o gerenciador de
 
 `npm run build` gera o ambiente e executa o build de produção. A saída de navegador fica em `dist/sim/browser` no builder atual. O build usa substituição de ambiente, hashing de arquivos, otimização e service worker.
 
-Budgets configurados: bundle inicial avisa em 800 kB e falha em 1 MB; CSS por componente avisa em 8 kB e falha em 10 kB. `qrcode` e `leaflet` estão explicitamente permitidos como dependências CommonJS.
+Budgets configurados: bundle inicial avisa em 800 kB e falha em 1 MB; CSS por componente avisa em 11 kB e falha em 12 kB. `qrcode` e `leaflet` estão explicitamente permitidos como dependências CommonJS.
 
-`vercel.json` reescreve rotas para `/index.html`, permitindo entrada direta nos links da SPA. A configuração do projeto Vercel e o ambiente implantado não são comprovados por esse arquivo: confira comando de build, diretório de saída, variáveis e domínio no provedor.
+`vercel.json` define o build de produção com `ASAAS_API_URL`, publica `dist/sim/browser` e reescreve rotas para `/index.html`. O deploy do app é feito pela Vercel ao enviar alterações para o Git. `firebase.json` configura Firestore e emuladores; não é o destino de publicação do app.
 
-`firebase.json` aponta para `firestore.rules`. Publicar frontend não publica regras. Uma publicação deliberada de regras, com Firebase CLI instalado e projeto conferido, usa `firebase deploy --only firestore:rules --project <projeto>`. Isso altera autorização remota: revise primeiro as [limitações atuais](../seguranca/README.md). Não há Hosting, Functions, emuladores ou configuração de índices declarados aqui.
+`firebase.json` aponta para `firestore.rules` e configura Auth/Firestore Emulator. Publicar frontend não publica regras. Antes da primeira publicação das regras novas, faça backup e revise a migração documentada em [segurança](../seguranca/README.md). `firebase deploy --only firestore:rules --project <projeto>` altera autorização remota; confira explicitamente o projeto.
 
 ## Validação disponível
 
-Não existem arquivos de testes no projeto nem alvo `test` em `angular.json`, embora `package.json` tenha `npm test`. Não há lint/E2E configurados. Não relatar `npm test` como verificação funcional disponível.
+`npm test` executa testes de regras pelo Firebase Emulator Suite. Não há lint/E2E configurados. O build não valida regras remotas nem backend Asaas.
 
 Para mudanças no frontend, a compilação é uma verificação básica; não valida regras Firestore, funcionamento das APIs externas ou layout. Para documentação, confira links relativos, nomes, comandos e correspondência com o código.
 
@@ -42,7 +44,7 @@ Para mudanças no frontend, a compilação é uma verificação básica; não va
 | Tema | Receita, fonte, persistência, contraste visual e layout móvel |
 | Convites | Dados personalizados, QR code, imagens/fontes carregadas e `?print=1` |
 | PWA | Instalação, atualização e shell; confirmar separadamente dependências de rede |
-| Acesso | Anônimo, proprietário e usuário sem vínculo; testes de regras em ambiente isolado |
+| Acesso | `npm test`: anônimo, proprietário, usuário sem vínculo, público e demo |
 
 ## Diagnóstico
 
@@ -51,12 +53,12 @@ Para mudanças no frontend, a compilação é uma verificação básica; não va
 | Import de `environment.generated` ausente | Executar gerador ou usar scripts npm |
 | Upload não configurado | Variáveis R2 no build; endpoint não está neste repo |
 | Falha no upload | CORS, token, limite de 5 MiB, MIME, timeout e formato da resposta |
-| Checkout não inicia | `ASAAS_API_URL`, `/checkout`, CORS e backend externo |
-| Pagamento não libera painel | Documento `billing`, status, validade e sincronização externa |
+| Checkout não inicia | `ASAAS_API_URL`, Worker ativo, token Firebase e secrets Asaas/Cloudflare |
+| Pagamento não libera painel | `billing/current`, D1, webhook `CHECKOUT_PAID` e token configurado no Asaas |
 | Lista vazia inesperada | Permissões, weddingId, rede; o serviço converte erros em lista vazia |
 | Casamento incorreto no painel | `sim.activeWeddingId` e efeito da visita à demo |
 | Google login falha | Provedor/domínio autorizado e suporte a popup/redirect |
 | Impressão incompleta | Template SVG, caminhos de fontes, carregamento de imagens e estilos de impressão |
 | Versão antiga da interface | Cache do navegador e ciclo de atualização do service worker |
 
-Este roteiro é uma proposta de verificação; não é registro de testes executados nem comprovação da saúde dos serviços remotos.
+Antes de migrar dados existentes, rode `FIREBASE_PROJECT_ID=<projeto> npm run migrate:security:dry-run`, revise a saída e só aplique com autorização operacional explícita.

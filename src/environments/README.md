@@ -4,7 +4,7 @@
 
 ## Configuração
 
-`environment.ts` define desenvolvimento e `environment.production.ts` define produção. O build de produção substitui o primeiro pelo segundo. Ambos importam `environment.generated.ts` e contêm configuração cliente do Firebase. Atualmente apontam ao mesmo projeto remoto; não há emulador configurado.
+`environment.ts` define desenvolvimento e `environment.production.ts` define produção. O build de produção substitui o primeiro pelo segundo. `npm start` usa Auth/Firestore Emulator no projeto isolado `demo-sim`; produção não conecta ao emulador. O app mantém a configuração cliente Firebase necessária para produção.
 
 Os providers registrados são Authentication e Firestore. Não há provider de Firebase Storage na configuração atual: imagens são enviadas pelo serviço de R2.
 
@@ -12,9 +12,9 @@ Os providers registrados são Authentication e Firestore. Não há provider de F
 | --- | --- | --- |
 | `R2_UPLOAD_URL` | `r2Upload.url` | URL completa do endpoint de upload |
 | `R2_UPLOAD_TOKEN` | `r2Upload.token` | Header `x-upload-token` |
-| `ASAAS_API_URL` | `asaas.apiUrl` | URL base da API de cobrança |
+| `ASAAS_API_URL` | `asaas.apiUrl` | URL base do backend Asaas autenticado |
 
-O `.env.example` atual lista apenas as duas variáveis de R2. Para cobrança, acrescente `ASAAS_API_URL` no ambiente local ou no provedor de build. Não coloque a chave privada do Asaas aqui. O token de upload também será incluído no JavaScript distribuído e não pode ser tratado como segredo inacessível ao público.
+O `.env.example` lista as variáveis de R2 e `ASAAS_API_URL`, que aponta para o Worker Cloudflare publicado. A configuração do build de produção da Vercel também injeta essa URL. Não coloque a chave privada do Asaas aqui. O token de upload também será incluído no JavaScript distribuído e não pode ser tratado como segredo inacessível ao público.
 
 O [gerador](../../scripts/README.md) dá precedência às variáveis do processo sobre `.env`. Mudanças exigem nova geração/rebuild, inclusive em deploy: não são configurações lidas em runtime do servidor.
 
@@ -26,7 +26,7 @@ Os documentos e regras estão descritos no [núcleo](../app/core/README.md) e no
 
 ## Contrato R2 esperado pelo cliente
 
-`R2UploadService.uploadImage(file)` exige URL/token não vazios, MIME começando por `image/` e tamanho de até 5 MiB. O timeout é de 30 segundos.
+`R2UploadService.uploadImage(file)` exige URL/token não vazios, MIME começando por `image/`, arquivo não vazio e tamanho de até 5 MiB. Após a resposta, o navegador também confirma que a URL retornada carrega uma imagem válida; respostas com objeto vazio/inválido falham com mensagem para tentar novamente. O timeout do POST é de 30 segundos e a verificação da imagem tem limite de 15 segundos.
 
 ```http
 POST <R2_UPLOAD_URL>
@@ -40,9 +40,9 @@ Resposta de sucesso: JSON `{ "url": "https://..." }` ou texto começando por `ht
 
 O endpoint/Worker, bucket, autorização e CORS são externos. Para chamadas entre origens, o servidor precisa aceitar os headers usados pelo cliente. A validação de tamanho/tipo no navegador não substitui validação no servidor.
 
-## Contrato Asaas esperado pelo cliente
+## Backend de cobrança Cloudflare
 
-O serviço remove barras finais da URL base e falha se ela estiver vazia.
+O frontend usa `ASAAS_API_URL` como URL base do Worker Cloudflare. Implementação, configuração e fluxo de deploy estão em [workers/asaas](../../workers/asaas/README.md). O Worker valida o Firebase ID token em `Authorization: Bearer`, confere a propriedade do casamento, define o preço e fala com a API Asaas sem expor a chave no navegador.
 
 ```http
 POST <ASAAS_API_URL>/checkout
@@ -58,16 +58,16 @@ Content-Type: application/json
 }
 ```
 
-Resposta tipada: `{ checkoutUrl: string, billing?: WeddingBilling }`. O cliente redireciona para `checkoutUrl`.
+Resposta: `{ checkoutUrl: string }`. O backend grava dados privados em `weddings/{id}/billing/current`; o cliente não recebe nem persiste IDs de cobrança.
 
 ```http
 POST <ASAAS_API_URL>/sync
 Content-Type: application/json
 ```
 
-Corpo: `{ "weddingId": "slug-ou-id" }`. Resposta tipada: `{ billing?: WeddingBilling }`. A interface espera observar a atualização da cobrança via Firestore; não grava esse retorno.
+Corpo: `{ "weddingId": "slug-ou-id" }`. A rota requer token e propriedade. A regra Firestore bloqueia escritas do cliente em `billing/current`. A confirmação deve vir de webhook Asaas autenticado, não do redirect.
 
-As chamadas atuais não acrescentam token Firebase nem há interceptor configurado para isso. Não é possível confirmar autenticação, propriedade, valores cobrados ou validação de webhook sem o backend externo. Os contratos acima descrevem o que o frontend envia, não uma API completa implementada aqui.
+O Worker publicado é `https://sim-asaas-billing.nelioapp.workers.dev`; no momento, ele usa o Asaas Sandbox. A configuração só deve ser alterada para cobrança real quando houver uma chave de API Asaas de produção e o Worker for publicado com a URL base de produção.
 
 ## Outras dependências externas
 

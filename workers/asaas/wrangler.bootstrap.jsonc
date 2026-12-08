@@ -1,0 +1,20 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "sim-asaas-billing",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-08",
+	"observability": { "enabled": true },
+	"vars": {
+		"ASAAS_API_BASE_URL": "https://api-sandbox.asaas.com/v3",
+		"FIREBASE_API_KEY": "AIzaSyCoeZyCs-aM6EZtRbE_MU-ycr6_04Eybko",
+		"APP_ORIGIN": "https://draw-holy.web.app"
+	},
+	"d1_databases": [
+		{
+			"binding": "BILLING_DB",
+			"database_name": "sim-asaas-billing",
+			"database_id": "2e1e68b8-5a40-4cc9-8217-1153667c2b59",
+			"migrations_dir": "migrations"
+		}
+	]
+}

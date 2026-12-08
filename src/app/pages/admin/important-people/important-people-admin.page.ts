@@ -54,6 +54,7 @@ export class ImportantPeopleAdminPage {
 	protected openActionsPersonId = '';
 	protected expandedPersonId = '';
 	protected isUploadingPhoto = false;
+	protected uploadError = '';
 
 	async savePerson(): Promise<void> {
 		if (this.isDemoMode()) {
@@ -157,12 +158,14 @@ export class ImportantPeopleAdminPage {
 		}
 
 		this.isUploadingPhoto = true;
+		this.uploadError = '';
 
 		try {
 			this.photoUrl = await this.r2UploadService.uploadImage(file);
 			this.toastService.success('Foto enviada. Salve para concluir.');
 		} catch (error) {
-			this.toastService.error(error instanceof Error ? error.message : 'Nao foi possivel enviar a foto.');
+			this.uploadError = error instanceof Error ? error.message : 'Nao foi possivel enviar a foto.';
+			this.toastService.error(this.uploadError);
 		} finally {
 			this.isUploadingPhoto = false;
 			input.value = '';

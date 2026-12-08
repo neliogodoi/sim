@@ -68,7 +68,7 @@ Card expansivel para pessoas com foto. Ao expandir, mostra a foto maior e projet
 | --- | --- | --- |
 | `FloatingAddButtonComponent` | `label`, `disabled` | `pressed: void`; abre criação |
 | `StatusCheckComponent` | `label` | Indicador positivo com texto |
-| `ImageUploadFieldComponent` | `imageUrl`, `alt`, `emptyTitle`, `emptyDescription`, `disabled`, `uploading` | `fileSelected: Event`; o arquivo fica em `event.target.files` |
+| `ImageUploadFieldComponent` | `imageUrl`, `alt`, `emptyTitle`, `emptyDescription`, `disabled`, `uploading`, `error` | `fileSelected: Event`; o arquivo fica em `event.target.files`; `error` aparece junto ao campo |
 | `PhotoActionCardComponent` | `title`, `subtitle`, `imageUrl`, `initials`, `expanded` | `expandedChange: boolean`; slots `[status]`, `[actions]` e conteúdo padrão |
 | `LocationMapPickerComponent` | `lat`, `lng`, `zoom` (padrão 14) | `pointSelected: { lat, lng }` |
 | `AppIconComponent` | `name` obrigatório, `label` opcional | Renderiza `ion-icon`; sem label, marca o ícone como decorativo |

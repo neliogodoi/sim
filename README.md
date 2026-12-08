@@ -16,7 +16,8 @@ Esta documentação descreve o código do repositório, revisado em 28/09/2026. 
 | [Layout](src/app/layout/README.md) | Navegação pública e cabeçalho administrativo |
 | [Componentes de UI](src/app/shared/ui/README.md) | Componentes reutilizáveis e contratos |
 | [Configuração e integrações](src/environments/README.md) | Firebase, variáveis, R2 e Asaas |
-| [Scripts](scripts/README.md) | Geração da configuração de ambiente |
+| [Backend Asaas Cloudflare](workers/asaas/README.md) | Worker de cobrança, D1, secrets e implantação |
+| [Scripts](scripts/README.md) | Geração da configuração de ambiente e comandos auxiliares |
 | [Arquivos públicos](public/README.md) | Fontes, imagens, SVG de convite e PWA |
 | [Operação e validação](docs/operacao/README.md) | Execução, build, deploy, verificação e diagnóstico |
 | [Acesso e limitações](docs/seguranca/README.md) | Regras atuais e problemas identificados |
@@ -38,7 +39,7 @@ Um usuário pode ter vários casamentos. O casamento administrativo ativo fica n
 - AngularFire 21 RC e Firebase 12: Authentication e Firestore.
 - CSS próprio e variáveis de tema; Leaflet para mapa e `qrcode` para QR codes.
 - Service worker Angular e manifesto PWA.
-- Integrações HTTP externas para R2 e Asaas; seus servidores não estão neste repositório.
+- Integração R2 externa e Worker Cloudflare para Asaas; Worker implementado aqui, mas ainda requer configuração e implantação da conta.
 - Configuração de Vercel para SPA. `firebase.json` configura apenas regras do Firestore.
 
 ## Executar localmente
@@ -53,7 +54,7 @@ npm start
 
 Abra `http://localhost:4200`. Copie o exemplo somente se ainda não houver `.env`. Configure as integrações conforme o [guia de ambiente](src/environments/README.md); campos vazios permitem gerar a configuração, mas não habilitam upload e cobrança.
 
-Desenvolvimento e produção apontam atualmente para o mesmo projeto Firebase. Não há conexão de emuladores configurada. Para desenvolvimento isolado, ajuste ambos os ambientes para um projeto de teste antes de gravar dados.
+`npm start` inicia Firebase Auth e Firestore Emulator no projeto isolado `demo-sim`; o app de desenvolvimento conecta ao emulador. Produção usa a configuração Firebase implantada e não conecta ao emulador.
 
 | Comando | Resultado |
 | --- | --- |
@@ -61,9 +62,9 @@ Desenvolvimento e produção apontam atualmente para o mesmo projeto Firebase. N
 | `npm run build` | Gera ambiente e compila em produção |
 | `npm run watch` | Gera ambiente e compila continuamente em desenvolvimento |
 | `npm run ng -- <argumentos>` | Executa o CLI Angular local |
-| `npm test` | Chama `ng test`, mas ainda não há alvo de testes configurado |
+| `npm test` | Executa testes das regras Firestore no Emulator Suite |
 
-Não há suíte de testes, lint ou E2E configurados no estado documentado. Veja a [validação manual](docs/operacao/README.md).
+Não há lint ou E2E configurados. Para desenvolver a API de cobrança, rode `npm run billing:typecheck`, `npm run billing:d1:migrate:local` e `npm run billing:dev`; configure `.dev.vars` conforme o [guia do Worker](workers/asaas/README.md). A cobrança só fica operacional após configurar e implantar os ambientes Cloudflare e Asaas.
 
 ## Estrutura
 
@@ -74,7 +75,8 @@ src/app/
   pages/admin/   organização e cobrança
   layout/        navegação compartilhada
   shared/ui/     componentes visuais e feedback
-src/environments/ configuração Firebase e integrações
+src/environments/ configuração Firebase e integrações cliente
+workers/asaas/    Worker Cloudflare, webhook e persistência D1
 public/           imagens, fontes, manifesto e templates
 scripts/          geração de ambiente
 firestore.rules   autorização no banco

@@ -2,6 +2,7 @@ export type RsvpStatus = 'pending' | 'confirmed' | 'declined' | 'maybe';
 
 export interface Wedding {
   id: string;
+  ownerUid?: string;
   slug?: string;
   status?: 'draft' | 'published';
   coupleNames: string;
@@ -15,7 +16,6 @@ export interface Wedding {
   receptionMapUrl?: string;
   locations?: WeddingLocation[];
   theme?: WeddingTheme;
-  billing?: WeddingBilling;
   createdAt?: string;
   updatedAt?: string;
 }

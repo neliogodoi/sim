@@ -16,6 +16,7 @@ import {
   setDoc as setFirestoreDoc,
   updateDoc as updateFirestoreDoc,
   where,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { Observable, catchError, from, map, of } from 'rxjs';
 
@@ -28,6 +29,7 @@ import {
   ScheduleItem,
   Vendor,
   Wedding,
+  WeddingBilling,
   WeddingPartyMember,
 } from '../models/wedding.models';
 
@@ -51,6 +53,10 @@ export class WeddingService {
     return this.doc$<Wedding>(`weddings/${weddingId}`);
   }
 
+  billing$(weddingId = DEFAULT_WEDDING_ID): Observable<WeddingBilling | undefined> {
+    return this.doc$<WeddingBilling>(`weddings/${weddingId}/billing/current`);
+  }
+
   weddingsByOwner$(uid: string, preferredWeddingId = DEFAULT_WEDDING_ID): Observable<Wedding[]> {
     return from(this.getWeddingsByOwner(uid, preferredWeddingId)).pipe(catchError(() => of([])));
   }
@@ -60,7 +66,6 @@ export class WeddingService {
 
     if (preferredWeddingId && (await this.isOwner(uid, preferredWeddingId))) {
       weddingIds.add(preferredWeddingId);
-      await this.trySaveUserWeddingRef(uid, preferredWeddingId);
     }
 
     const indexedWeddingIds = await this.getIndexedWeddingIds(uid);
@@ -141,28 +146,29 @@ export class WeddingService {
     );
   }
 
-  async ensureOwner(uid: string, weddingId = DEFAULT_WEDDING_ID): Promise<void> {
-    const now = new Date().toISOString();
-
-    await this.setDoc(`weddings/${weddingId}/owners/${uid}`, {
-      uid,
-      weddingId,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await this.saveUserWeddingRef(uid, weddingId, now);
-  }
-
   async createWedding(weddingId: string, ownerUid: string, wedding: Partial<Wedding>): Promise<void> {
     const createdAt = new Date().toISOString();
-    await this.setDoc(`weddings/${weddingId}`, {
+    const batch = writeBatch(this.firestore);
+    batch.set(doc(this.firestore, `weddings/${weddingId}`), {
       ...wedding,
+      ownerUid,
       slug: weddingId,
       status: wedding.status || 'published',
       createdAt,
       updatedAt: createdAt,
     });
-    await this.ensureOwner(ownerUid, weddingId);
+    batch.set(doc(this.firestore, `weddings/${weddingId}/owners/${ownerUid}`), {
+      uid: ownerUid,
+      weddingId,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    batch.set(doc(this.firestore, `userWeddings/${ownerUid}/weddings/${weddingId}`), {
+      weddingId,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    await batch.commit();
   }
 
   saveWedding(wedding: Partial<Wedding>, weddingId = DEFAULT_WEDDING_ID): Promise<void> {
@@ -359,22 +365,6 @@ export class WeddingService {
   private async getWedding(weddingId: string): Promise<Wedding | undefined> {
     const snapshot = await getDoc(doc(this.firestore, `weddings/${weddingId}`));
     return snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as Wedding) : undefined;
-  }
-
-  private saveUserWeddingRef(uid: string, weddingId: string, createdAt = new Date().toISOString()): Promise<void> {
-    return this.setDoc(`userWeddings/${uid}/weddings/${weddingId}`, {
-      weddingId,
-      createdAt,
-      updatedAt: new Date().toISOString(),
-    });
-  }
-
-  private async trySaveUserWeddingRef(uid: string, weddingId: string): Promise<void> {
-    try {
-      await this.saveUserWeddingRef(uid, weddingId);
-    } catch {
-      return;
-    }
   }
 
   private cleanData(data: DocumentData): DocumentData {

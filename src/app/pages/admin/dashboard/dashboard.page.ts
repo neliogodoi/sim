@@ -35,13 +35,13 @@ export class DashboardPage {
 		),
 	);
 	protected readonly activeWedding$ = this.weddingContextService.activeWeddingId$.pipe(
-		switchMap((weddingId) => this.weddingService.wedding$(weddingId)),
+		switchMap((weddingId) => (weddingId ? this.weddingService.wedding$(weddingId) : of(undefined))),
 	);
 	protected readonly weddingParty$ = this.weddingContextService.activeWeddingId$.pipe(
-		switchMap((weddingId) => this.weddingService.weddingParty$(weddingId)),
+		switchMap((weddingId) => (weddingId ? this.weddingService.weddingParty$(weddingId) : of([]))),
 	);
 	protected readonly guests$ = this.weddingContextService.activeWeddingId$.pipe(
-		switchMap((weddingId) => this.weddingService.guests$(weddingId)),
+		switchMap((weddingId) => (weddingId ? this.weddingService.guests$(weddingId) : of([]))),
 	);
 	protected newWeddingNames = '';
 	protected error = '';

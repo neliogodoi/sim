@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Auth } from '@angular/fire/auth';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -7,11 +8,6 @@ import { Wedding, WeddingBilling } from '../models/wedding.models';
 
 export interface AsaasCheckoutResponse {
 	checkoutUrl: string;
-	billing?: WeddingBilling;
-}
-
-export interface AsaasBillingSyncResponse {
-	billing?: WeddingBilling;
 }
 
 @Injectable({
@@ -19,9 +15,9 @@ export interface AsaasBillingSyncResponse {
 })
 export class BillingService {
 	private readonly http = inject(HttpClient);
+	private readonly auth = inject(Auth);
 
-	isPremium(wedding?: Wedding | null): boolean {
-		const billing = wedding?.billing;
+	isPremium(billing?: WeddingBilling | null): boolean {
 		if (!billing || billing.status !== 'active') {
 			return false;
 		}
@@ -34,23 +30,28 @@ export class BillingService {
 		return Number.isFinite(expiresAt) && expiresAt > Date.now();
 	}
 
-	createAsaasCheckout(wedding: Wedding): Promise<AsaasCheckoutResponse> {
+	async createAsaasCheckout(wedding: Wedding): Promise<AsaasCheckoutResponse> {
 		const apiUrl = this.asaasApiUrl();
 		const origin = window.location.origin;
-
+		const token = await this.auth.currentUser?.getIdToken();
+		if (!token) throw new Error('Entre novamente para iniciar o pagamento.');
 		return firstValueFrom(
 			this.http.post<AsaasCheckoutResponse>(`${apiUrl}/checkout`, {
 				weddingId: wedding.slug || wedding.id,
 				coupleNames: wedding.coupleNames,
 				successUrl: `${origin}/admin/pagamento?status=success`,
 				cancelUrl: `${origin}/admin/pagamento?status=cancel`,
-			}),
+			}, { headers: { Authorization: `Bearer ${token}` } }),
 		);
 	}
 
-	syncAsaasBilling(weddingId: string): Promise<AsaasBillingSyncResponse> {
+	async syncAsaasBilling(weddingId: string): Promise<void> {
 		const apiUrl = this.asaasApiUrl();
-		return firstValueFrom(this.http.post<AsaasBillingSyncResponse>(`${apiUrl}/sync`, { weddingId }));
+		const token = await this.auth.currentUser?.getIdToken();
+		if (!token) throw new Error('Entre novamente para consultar o pagamento.');
+		await firstValueFrom(this.http.post<void>(`${apiUrl}/sync`, { weddingId }, {
+			headers: { Authorization: `Bearer ${token}` },
+		}));
 	}
 
 	private asaasApiUrl(): string {

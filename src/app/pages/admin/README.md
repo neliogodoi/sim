@@ -35,19 +35,19 @@ O fluxo de criação grava um casamento publicado e sem cobrança ativa. O acess
 
 Todos os módulos administrativos da tabela, exceto login, cadastro e pagamento, têm equivalente `/demo` ou `/demo/<seção>`. Reutilizam os mesmos componentes, com `demoAdminGuard`, sem exigir login. `/default/admin` e `/default/admin/:section` são aliases para demo.
 
-A demo lê o casamento `default` do Firestore. Várias ações CRUD verificam `isDemoMode`, mas a proteção não é uniforme: configurações e tema possuem métodos de gravação sem essa verificação e chamam `ensureOwner` para usuários autenticados. Portanto, não considere demo um ambiente isolado ou globalmente imutável.
+A demo lê o casamento `default` do Firestore, que as regras tratam como somente leitura para todos os usuários. Configurações e tema também bloqueiam gravação e upload nos métodos de ação e não exibem links ativos para edição.
 
 ## Configurações e tema
 
-Configurações salva `locations` com ordem, endereço e coordenadas, além de preencher os campos antigos de cerimônia/recepção a partir dos dois primeiros locais. O upload de capa persiste a URL após sucesso, sem aguardar o salvamento geral do formulário. O slug exibido corresponde ao ID ativo; não há migração de documentos para trocar esse ID.
+Configurações salva `locations` com ordem, endereço e coordenadas, além de preencher os campos antigos de cerimônia/recepção a partir dos dois primeiros locais. O upload de capa persiste a URL após sucesso, sem aguardar o salvamento geral do formulário. O serviço verifica se a imagem retornada pelo R2 pode ser carregada; falhas mostram erro junto ao campo e permitem selecionar o arquivo novamente. O slug exibido corresponde ao ID ativo; não há migração de documentos para trocar esse ID.
 
 A tela de tema possui seletores expansíveis de fonte e receita, preview e seis amostras principais de cor. Receitas: Elegante, Romântico, Editorial, Cerimonial, Moderno e Marcante. A geração é local e a aplicação grava `Wedding.theme`. Detalhes no [núcleo](../../core/README.md).
 
 ## Cobrança
 
-A página exibe preço fixo de `104.99` no código; isso não prova o preço cobrado pela API. Ao iniciar checkout, chama o serviço e navega para `checkoutUrl`. A consulta manual chama `/sync`; o documento do casamento é observado pelo Firestore. A página não persiste diretamente o objeto `billing` retornado pela API.
+A página observa `weddings/{id}/billing/current`, privado para o proprietário. Checkout e sincronização enviam Firebase ID token ao Worker Cloudflare; o navegador não grava billing. O backend valida propriedade e preço e atualiza o status por webhook autenticado. Configuração e limites estão em [workers/asaas](../../../../workers/asaas/README.md).
 
-O status premium depende de `active` e da validade opcional. A implementação externa de checkout/webhook não está neste repositório. Veja [contratos HTTP](../../../environments/README.md).
+O status premium depende de `active` e da validade opcional, lidos da subcoleção privada. O Worker ainda precisa de configuração e publicação nos ambientes. Veja [contratos HTTP](../../../environments/README.md).
 
 ## Relatório de capacidade
 

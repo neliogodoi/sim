@@ -123,11 +123,11 @@
 		</section>
 
 		<div class="theme-submit-bar">
-			<button class="secondary-action" type="button" [disabled]="isApplyingGeneratedTheme"
+			<button class="secondary-action" type="button" [disabled]="isDemoMode() || isApplyingGeneratedTheme"
 				(click)="applyGeneratedTheme()">
 				{{ isApplyingGeneratedTheme ? 'Aplicando...' : 'Aplicar agora' }}
 			</button>
-			<button class="primary-action" type="submit">Salvar tema</button>
+			<button class="primary-action" type="submit" [disabled]="isDemoMode()">Salvar tema</button>
 		</div>
 	</form>
 </main>

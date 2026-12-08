@@ -18,4 +18,4 @@ O catálogo de fontes está em `src/app/core/constants/script-fonts.ts`. Há tam
 
 Ao editar `template_convite.svg`, confira os seletores e transformações de `groomsmen-invite.page.ts`. O componente modifica o SVG, aplica nomes/cores/fonte, insere QR code e aguarda assets para imprimir. Uma mudança de estrutura pode quebrar o resultado sem erro de compilação.
 
-O cache é configurado em `ngsw-config.json`, com prefetch do shell e carregamento lazy de imagens/fontes. A lista do shell e o manifesto referenciam `favicon.ico`, enquanto o arquivo disponível é `favicon.png`; revise essas referências ao alterar ícones. Não confunda cache de assets com persistência offline dos dados do casamento.
+O cache é configurado em `ngsw-config.json`, com prefetch do shell e carregamento lazy de imagens/fontes. O shell, o HTML e o manifesto usam `favicon.png`. Não confunda cache de assets com persistência offline dos dados do casamento.

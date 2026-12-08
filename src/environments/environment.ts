@@ -2,6 +2,7 @@ import { generatedEnvironment } from './environment.generated';
 
 export const environment = {
 	production: false,
+	useEmulators: true,
 	firebase: {
 		apiKey: 'AIzaSyCoeZyCs-aM6EZtRbE_MU-ycr6_04Eybko',
 		authDomain: 'draw-holy.firebaseapp.com',

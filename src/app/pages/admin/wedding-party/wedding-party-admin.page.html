@@ -48,7 +48,7 @@
 		</label>
 		<app-image-upload-field [imageUrl]="imageUrl(photoUrl)" alt="Previa da foto dos padrinhos"
 			emptyTitle="Adicionar foto dos padrinhos" emptyDescription="Toque para enviar uma foto."
-			[disabled]="isDemoMode()" [uploading]="isUploadingPhoto" (fileSelected)="uploadPhoto($event)" />
+			[disabled]="isDemoMode()" [uploading]="isUploadingPhoto" [error]="uploadError" (fileSelected)="uploadPhoto($event)" />
 		<div class="godparents-form-actions">
 			<button class="primary-action" type="submit" [disabled]="isDemoMode()">
 				{{ editingMemberId ? 'Salvar padrinhos' : 'Adicionar padrinhos' }}

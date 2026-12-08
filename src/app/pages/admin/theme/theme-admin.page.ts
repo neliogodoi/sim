@@ -1,6 +1,5 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { Auth } from '@angular/fire/auth';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
@@ -29,7 +28,6 @@ export class ThemeAdminPage implements OnInit {
 	private readonly weddingContextService = inject(WeddingContextService);
 	private readonly weddingService = inject(WeddingService);
 	private readonly themeGenerator = inject(ThemeGeneratorService);
-	private readonly auth = inject(Auth);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly toastService = inject(ToastService);
 	private hasLoadedWedding = false;
@@ -101,16 +99,12 @@ export class ThemeAdminPage implements OnInit {
 	}
 
 	protected async applyGeneratedTheme(): Promise<void> {
-		const uid = this.auth.currentUser?.uid;
+		if (this.isDemoMode()) return;
 		const weddingId = this.weddingContextService.currentAdminWeddingId();
 		const generatedTheme = this.generatedTheme();
 		this.isApplyingGeneratedTheme = true;
 
 		try {
-			if (uid) {
-				await this.weddingService.ensureOwner(uid, weddingId);
-			}
-
 			await this.persistTheme(generatedTheme, weddingId);
 			this.toastService.success('Tema aplicado com sucesso.');
 		} catch {
@@ -121,15 +115,16 @@ export class ThemeAdminPage implements OnInit {
 	}
 
 	protected async save(): Promise<void> {
-		const uid = this.auth.currentUser?.uid;
+		if (this.isDemoMode()) return;
 		const weddingId = this.weddingContextService.currentAdminWeddingId();
 		const generatedTheme = this.generatedTheme();
-		if (uid) {
-			await this.weddingService.ensureOwner(uid, weddingId);
-		}
 
 		await this.persistTheme(generatedTheme, weddingId);
 		this.toastService.success('Tema salvo.');
+	}
+
+	protected isDemoMode(): boolean {
+		return location.pathname.startsWith('/demo') || location.pathname.startsWith('/default/admin');
 	}
 
 	private async persistTheme(generatedTheme: GeneratedWeddingTheme, weddingId: string): Promise<void> {

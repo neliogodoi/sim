@@ -1,7 +1,7 @@
 import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, combineLatest, map, switchMap } from 'rxjs';
 
 import { Wedding, WeddingBillingStatus } from '../../../core/models/wedding.models';
 import { BillingService } from '../../../core/services/billing.service';
@@ -22,18 +22,18 @@ export class PaymentPage {
 	private readonly weddingService = inject(WeddingService);
 
 	protected readonly planPrice = 104.99;
-	protected readonly activeWedding$: Observable<Wedding | undefined> = this.weddingContextService.activeWeddingId$.pipe(
-		switchMap((weddingId) => this.weddingService.wedding$(weddingId)),
+	protected readonly activeWedding$: Observable<{ wedding?: Wedding; billing?: import('../../../core/models/wedding.models').WeddingBilling }> = this.weddingContextService.activeWeddingId$.pipe(
+		switchMap((weddingId) => combineLatest({ wedding: this.weddingService.wedding$(weddingId), billing: this.weddingService.billing$(weddingId) })),
 	);
 	protected isCheckoutLoading = false;
 	protected isSyncLoading = false;
 
-	protected isPremium(wedding?: Wedding | null): boolean {
-		return this.billingService.isPremium(wedding);
+	protected isPremium(billing?: import('../../../core/models/wedding.models').WeddingBilling | null): boolean {
+		return this.billingService.isPremium(billing);
 	}
 
-	protected billingStatus(wedding?: Wedding | null): string {
-		const status = wedding?.billing?.status || 'inactive';
+	protected billingStatus(billing?: import('../../../core/models/wedding.models').WeddingBilling | null): string {
+		const status = billing?.status || 'inactive';
 		const labels: Record<WeddingBillingStatus, string> = {
 			inactive: 'Pagamento pendente',
 			pending: 'Aguardando confirmação',

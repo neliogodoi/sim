@@ -1,6 +1,5 @@
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { Auth, authState } from '@angular/fire/auth';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom, switchMap } from 'rxjs';
@@ -29,7 +28,6 @@ import { ToastService } from '../../../shared/ui/toast.service';
 	styleUrl: './wedding-party-admin.page.css',
 })
 export class WeddingPartyAdminPage {
-	private readonly auth = inject(Auth);
 	private readonly router = inject(Router);
 	private readonly r2UploadService = inject(R2UploadService);
 	private readonly weddingContextService = inject(WeddingContextService);
@@ -64,11 +62,6 @@ export class WeddingPartyAdminPage {
 		}
 
 		const weddingId = await firstValueFrom(this.weddingId$);
-		const user = await firstValueFrom(authState(this.auth));
-		if (user) {
-			await this.weddingService.ensureOwner(user.uid, weddingId);
-		}
-
 		const isEditing = !!this.editingMemberId;
 
 		await this.weddingService.saveWeddingPartyMember(

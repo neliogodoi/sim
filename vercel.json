@@ -1,4 +1,6 @@
 {
+	"buildCommand": "ASAAS_API_URL=https://sim-asaas-billing.nelioapp.workers.dev npm run build",
+	"outputDirectory": "dist/sim/browser",
   "rewrites": [
     {
       "source": "/(.*)",

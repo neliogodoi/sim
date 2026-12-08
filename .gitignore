@@ -31,8 +31,16 @@ yarn-error.log
 
 # Miscellaneous
 /.env
+workers/asaas/.dev.vars*
+!workers/asaas/.dev.vars.example
+workers/asaas/.cloudflare-secrets*
+!workers/asaas/.cloudflare-secrets.example
+workers/asaas/.wrangler/
+workers/asaas/*firebase-adminsdk*.json
 src/environments/environment.generated.ts
 /.angular/cache
+/.firebase
+firebase-debug.log
 .sass-cache/
 /connect.lock
 /coverage
