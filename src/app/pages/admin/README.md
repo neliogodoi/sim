@@ -47,7 +47,7 @@ A tela de tema possui seletores expansíveis de fonte e receita, preview e seis 
 
 A página observa `weddings/{id}/billing/current`, privado para o proprietário. Checkout e sincronização enviam Firebase ID token ao Worker Cloudflare; o navegador não grava billing. O backend valida propriedade e preço e atualiza o status por webhook autenticado. Configuração e limites estão em [workers/asaas](../../../../workers/asaas/README.md).
 
-O status premium depende de `active` e da validade opcional, lidos da subcoleção privada. O Worker ainda precisa de configuração e publicação nos ambientes. Veja [contratos HTTP](../../../environments/README.md).
+O status premium depende de `active` e da validade opcional. O app também lê o campo legado do documento do casamento para preservar liberações manuais existentes, até a migração desses registros. Veja [contratos HTTP](../../../environments/README.md).
 
 ## Relatório de capacidade
 

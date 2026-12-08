@@ -18,7 +18,7 @@ import {
   where,
   writeBatch,
 } from '@angular/fire/firestore';
-import { Observable, catchError, from, map, of } from 'rxjs';
+import { Observable, catchError, combineLatest, from, map, of } from 'rxjs';
 
 import {
   EntranceSong,
@@ -54,7 +54,16 @@ export class WeddingService {
   }
 
   billing$(weddingId = DEFAULT_WEDDING_ID): Observable<WeddingBilling | undefined> {
-    return this.doc$<WeddingBilling>(`weddings/${weddingId}/billing/current`);
+    return combineLatest({
+      current: this.doc$<WeddingBilling>(`weddings/${weddingId}/billing/current`),
+      wedding: this.wedding$(weddingId),
+    }).pipe(
+      map(({ current, wedding }) => {
+        if (current?.status === 'active') return current;
+        if (wedding?.billing?.status === 'active') return wedding.billing;
+        return current ?? wedding?.billing;
+      }),
+    );
   }
 
   weddingsByOwner$(uid: string, preferredWeddingId = DEFAULT_WEDDING_ID): Observable<Wedding[]> {

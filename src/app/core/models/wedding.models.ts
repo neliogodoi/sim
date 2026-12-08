@@ -16,6 +16,8 @@ export interface Wedding {
   receptionMapUrl?: string;
   locations?: WeddingLocation[];
   theme?: WeddingTheme;
+  /** Campo legado: liberações manuais antigas ficam no documento do casamento. */
+  billing?: WeddingBilling;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -28,7 +28,7 @@ Após login/cadastro, o bootstrap consulta a propriedade do ID preferido e o ín
 | `premiumGuard` | Lê casamento ativo e exige cobrança ativa e não expirada |
 | `demoAdminGuard` | Libera a rota sem autenticação; o contexto resolve `default` sem alterar o casamento selecionado pela conta |
 
-Premium é verdadeiro com `billing.status === 'active'` e `premiumUntil` ausente ou uma data válida futura. Os guards não fazem validação de proprietário nem substituem regras de acesso.
+Premium é verdadeiro com `billing.status === 'active'` e `premiumUntil` ausente ou uma data válida futura. A leitura ainda aceita o campo legado `weddings/{id}.billing` para preservar liberações manuais existentes; o documento privado `billing/current` tem prioridade quando também está ativo. Os guards não fazem validação de proprietário nem substituem regras de acesso.
 
 ## Estrutura Firestore
 
