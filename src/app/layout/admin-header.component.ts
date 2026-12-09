@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { VisibleViewportService } from '../core/services/visible-viewport.service';
 import { AppIconComponent } from '../shared/ui/app-icon.component';
 
 @Component({
@@ -10,7 +11,9 @@ import { AppIconComponent } from '../shared/ui/app-icon.component';
 	styleUrl: './admin-header.component.css',
 })
 export class AdminHeaderComponent {
-	constructor(private readonly router: Router) {}
+	constructor(private readonly router: Router) {
+		inject(VisibleViewportService);
+	}
 
 	protected isDemoMode(): boolean {
 		return this.router.url.startsWith('/demo') || this.router.url.startsWith('/default/admin');

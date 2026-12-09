@@ -11,6 +11,7 @@
 | `WeddingContextService` | ID público por rota, casamento da conta persistido localmente e resolução temporária de `default` nas rotas de demo |
 | `WeddingService` | Leitura/escrita Firestore de todas as entidades e índice de casamentos por usuário |
 | `BillingService` | Verifica estado privado Premium e chama endpoints autenticados de checkout/sincronização |
+| `VisibleViewportService` | Ajusta as barras fixas ao limite visível da tela, inclusive com teclado móvel aberto |
 | `R2UploadService` | Envia imagem binária a endpoint externo e retorna URL |
 | `ThemeGeneratorService` | Gera paleta a partir da cor principal e receita visual, sem IA ou API externa |
 | `ThemeService` | Converte tema persistido em variáveis CSS e aplica fonte |

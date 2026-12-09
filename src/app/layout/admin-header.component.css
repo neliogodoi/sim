@@ -3,7 +3,7 @@
 	--admin-muted: color-mix(in srgb, var(--color-primary) 62%, #6f7568);
 	position: fixed !important;
 	right: 12px;
-	bottom: 0;
+	bottom: var(--visible-viewport-bottom-inset, 0px);
 	left: 12px;
 	z-index: 10;
 	width: auto;
