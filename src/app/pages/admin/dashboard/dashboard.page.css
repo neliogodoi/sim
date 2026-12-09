@@ -3,8 +3,10 @@
 	--dashboard-muted: color-mix(in srgb, var(--color-primary) 58%, #6f7568);
 	display: grid;
 	gap: 20px;
+	height: auto;
+	min-height: 100%;
 	min-width: 0;
-	padding: 0 1.4em 1.6em;
+	padding: 0 1.4em calc(var(--bottom-nav-height) + 32px);
 	align-content: start;
 	color: var(--color-primary) !important;
 	background:
@@ -306,7 +308,6 @@
 	background: rgba(255, 255, 255, 0.82);
 	box-shadow: 0 10px 26px rgba(var(--color-shadow), 0.04);
 	overflow: hidden;
-	margin-bottom: 84px;
 }
 
 .dashboard-module-link {
@@ -408,14 +409,16 @@
 
 @media (min-width: 720px) {
 	.dashboard-page {
-		padding-bottom: 2.2rem;
+		padding-bottom: calc(var(--bottom-nav-height) + 32px);
 	}
 }
 
 @media (max-width: 430px) {
 	.dashboard-page {
 		gap: 20px;
-		height: 100%;
+		height: auto;
+		min-height: 100%;
+		padding-bottom: calc(var(--bottom-nav-height) + 36px + env(safe-area-inset-bottom));
 		padding-right: 1rem;
 		padding-left: 1rem;
 	}
