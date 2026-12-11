@@ -92,6 +92,8 @@
 	--sim-primary: var(--color-primary);
 	--sim-on-primary: var(--color-primary-contrast);
 	--sim-primary-container: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+	--sim-icon-container: #f4f5f4;
+	--sim-icon-color: var(--sim-primary);
 	--sim-on-primary-container: var(--color-text);
 	--sim-secondary: var(--color-secondary);
 	--sim-secondary-container: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface));
@@ -262,8 +264,8 @@ a {
 	height: 52px;
 	border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
 	border-radius: var(--sim-radius-lg);
-	background: color-mix(in srgb, var(--color-primary-pale) 72%, var(--color-surface-strong));
-	color: var(--color-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 	box-shadow: var(--sim-shadow-card);
 	flex-shrink: 0;
 }

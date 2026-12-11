@@ -257,8 +257,8 @@
 }
 
 .info-icon.neutral {
-	background: color-mix(in srgb, var(--color-primary) 10%, white);
-	color: var(--color-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 }
 
 .expanded-actions {

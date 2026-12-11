@@ -86,6 +86,8 @@ Receitas atuais: `elegant`, `romantic`, `editorial`, `ceremonial`, `modern`, `bo
 
 A tela de tema persiste `presetId: generated`, derivados, aliases legados (`secondary`, `tertiary`, `neutral`) e fonte normalizada. `theme-presets.ts` continua usado na criação pelo dashboard; fontes e caminhos de assets ficam em `script-fonts.ts`.
 
+Ícones em blocos de destaque usam `--sim-icon-color`, derivado da cor principal do tema, sobre o fundo neutro `--sim-icon-container`.
+
 `toDisplayImageUrl` converte links reconhecidos do Google Drive em thumbnail; demais URLs são preservadas. Não é um validador de segurança de URLs.
 
 As regras, migração e limites remanescentes estão em [acesso e segurança](../../../docs/seguranca/README.md). O estado de cobrança é legível ao proprietário e não gravável pelo cliente; endpoints Asaas externos devem autenticá-lo e gravar por Admin SDK. Veja [integrações](../../environments/README.md).

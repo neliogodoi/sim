@@ -355,8 +355,8 @@ strong {
 	height: 72px;
 	margin: 16px 0 20px;
 	border-radius: 999px;
-	background: rgba(111, 132, 113, .1);
-	color: var(--primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 	font-size: 1.72rem;
 }
 

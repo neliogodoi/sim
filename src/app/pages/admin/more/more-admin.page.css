@@ -25,8 +25,8 @@
 	width: 44px;
 	height: 44px;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--color-primary) 10%, white);
-	color: var(--color-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 }
 
 .more-admin-page .more-item-icon app-icon {

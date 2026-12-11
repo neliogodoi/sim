@@ -239,8 +239,8 @@
 	width: 28px;
 	height: 28px;
 	border-radius: 10px;
-	background: color-mix(in srgb, var(--sim-primary) 13%, #ffffff);
-	color: var(--sim-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 }
 
 .dashboard-summary-icon app-icon,
@@ -363,8 +363,8 @@
 	width: 38px;
 	height: 38px;
 	border-radius: var(--sim-radius-md);
-	background: color-mix(in srgb, var(--sim-primary) 13%, #ffffff);
-	color: var(--sim-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 }
 
 .dashboard-module-copy {

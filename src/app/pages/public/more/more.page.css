@@ -22,8 +22,8 @@
 	width: 56px;
 	height: 56px;
 	border-radius: 20px;
-	background: color-mix(in srgb, var(--color-primary-pale) 78%, var(--color-surface-strong));
-	color: var(--color-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 }
 
 .more-item-icon ion-icon,

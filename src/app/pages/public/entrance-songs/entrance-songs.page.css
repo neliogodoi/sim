@@ -30,8 +30,8 @@
 	width: 50px;
 	height: 50px;
 	border-radius: 18px;
-	background: color-mix(in srgb, var(--color-primary-pale) 78%, var(--color-surface-strong));
-	color: var(--color-primary);
+	background: var(--sim-icon-container);
+	color: var(--sim-icon-color);
 	flex-shrink: 0;
 }
 
