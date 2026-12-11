@@ -34,11 +34,8 @@
 		</div>
 		<div class="dashboard-wedding-copy">
 			<div class="dashboard-countdown-block" aria-label="Contagem regressiva">
-				<strong><span></span>{{ countdownValue(wedding.eventDate) }}<span></span></strong>
+				<strong>{{ countdownValue(wedding.eventDate) }}</strong>
 				<small>{{ countdownLabel(wedding.eventDate) }}</small>
-			</div>
-			<div class="dashboard-countdown-ornament" aria-hidden="true">
-				<span>♡</span>
 			</div>
 			<h2 [style.font-family]="scriptFontCssFamily(wedding)">{{ wedding.coupleNames || wedding.slug || wedding.id
 				}}</h2>
@@ -87,62 +84,74 @@
 
 	<section class="dashboard-modules-section">
 		<div class="dashboard-section-heading">
-			<h2>Acesso rápido</h2>
+			<h2>Planejamento</h2>
 		</div>
 		<nav class="dashboard-module-list" aria-label="Módulos administrativos">
-			<a class="dashboard-module-link" [routerLink]="adminLink('convidados')">
+			<a class="dashboard-module-link" [routerLink]="adminLink('convidados')" aria-label="Convidados, confirmações e lista geral">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="people-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Convidados</span>
-					<small>Confirmações e lista geral</small>
 				</div>
 			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('padrinhos')">
+			<a class="dashboard-module-link" [routerLink]="adminLink('padrinhos')" aria-label="Padrinhos, convites e respostas">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="heart-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Padrinhos</span>
-					<small>Convites e respostas</small>
 				</div>
 			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('agenda')">
+			<a class="dashboard-module-link" [routerLink]="adminLink('agenda')" aria-label="Agenda do casamento">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="calendar-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Agenda</span>
-					<small>Cerimônia e recepção</small>
 				</div>
 			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('presentes')">
+			<a class="dashboard-module-link" [routerLink]="adminLink('presentes')" aria-label="Lista de presentes">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="gift-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Presentes</span>
-					<small>Lista e links externos</small>
 				</div>
 			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('musicas')">
+			<a class="dashboard-module-link" [routerLink]="adminLink('musicas')" aria-label="Músicas da cerimônia">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="musical-notes-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Músicas</span>
-					<small>Entradas e trilha</small>
 				</div>
 			</a>
+			<a class="dashboard-module-link" [routerLink]="adminLink('fornecedores')" aria-label="Fornecedores">
+				<div class="dashboard-module-icon" aria-hidden="true">
+					<app-icon name="briefcase-outline" />
+				</div>
+				<div class="dashboard-module-copy"><span>Fornecedores</span></div>
+			</a>
+			<a class="dashboard-module-link" [routerLink]="adminLink('pessoas')" aria-label="Pessoas especiais">
+				<div class="dashboard-module-icon" aria-hidden="true">
+					<app-icon name="person-outline" />
+				</div>
+				<div class="dashboard-module-copy"><span>Pessoas especiais</span></div>
+			</a>
+			<a class="dashboard-module-link" [routerLink]="adminLink('recados')" aria-label="Recados dos convidados">
+				<div class="dashboard-module-icon" aria-hidden="true">
+					<app-icon name="chatbubble-outline" />
+				</div>
+				<div class="dashboard-module-copy"><span>Recados</span></div>
+			</a>
 			<a class="dashboard-module-link" [routerLink]="adminLink('mais')" [class.demo-disabled]="isDemoMode()"
-				[attr.aria-disabled]="isDemoMode()">
+				[attr.aria-disabled]="isDemoMode()" aria-label="Mais opções, tema e configurações">
 				<div class="dashboard-module-icon" aria-hidden="true">
 					<app-icon name="ellipsis-horizontal-outline" />
 				</div>
 				<div class="dashboard-module-copy">
 					<span>Mais opções</span>
-					<small>Fornecedores, recados e configurações</small>
 				</div>
 			</a>
 		</nav>

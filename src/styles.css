@@ -88,10 +88,44 @@
 	--color-qr-light: #ffffff;
 	--color-danger: #9f2f2f;
 	--color-success: #44a128;
+	--color-warning: #8b5a12;
+	--sim-primary: var(--color-primary);
+	--sim-on-primary: var(--color-primary-contrast);
+	--sim-primary-container: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+	--sim-on-primary-container: var(--color-text);
+	--sim-secondary: var(--color-secondary);
+	--sim-secondary-container: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface));
+	--sim-background: var(--color-background);
+	--sim-surface: var(--color-surface-strong);
+	--sim-surface-variant: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+	--sim-outline: color-mix(in srgb, var(--color-text) 16%, var(--color-background));
+	--sim-text: var(--color-text);
+	--sim-text-muted: var(--color-muted);
+	--sim-success: #287545;
+	--sim-warning: #80520d;
+	--sim-error: #a32d32;
+	--sim-space-1: 4px;
+	--sim-space-2: 8px;
+	--sim-space-3: 12px;
+	--sim-space-4: 16px;
+	--sim-space-6: 24px;
+	--sim-space-8: 32px;
+	--sim-space-12: 48px;
+	--sim-radius-sm: 8px;
+	--sim-radius-md: 12px;
+	--sim-radius-lg: 16px;
+	--sim-shadow-card: 0 1px 2px rgba(var(--color-shadow), 0.04);
+	--sim-motion: 180ms ease;
 	--bottom-nav-height: calc(64px + env(safe-area-inset-bottom));
-	--font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+	--font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
 	--font-script: 'Bacalisties', 'Brittany Signature', 'Great Vibes', Georgia, 'Times New Roman', serif;
 	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+	:root {
+		--sim-on-primary-container: color-mix(in srgb, var(--color-text) 94%, var(--color-primary));
+	}
 }
 
 * {
@@ -102,6 +136,7 @@ html {
 	height: 100%;
 	color: var(--color-text);
 	font-family: var(--font-body);
+	font-size: 16px;
 	overflow-x: hidden;
 }
 
@@ -123,6 +158,11 @@ app-root {
 a {
 	color: inherit;
 	text-decoration: none;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: 3px solid color-mix(in srgb, var(--color-primary) 72%, transparent);
+	outline-offset: 3px;
 }
 
 button,
@@ -161,7 +201,7 @@ a {
 	margin: 0 0 12px;
 	color: var(--color-text);
 	font-family: var(--font-display);
-	font-size: 2.5rem;
+	font-size: clamp(1.75rem, 5vw, 2.25rem);
 	font-weight: 700;
 }
 
@@ -170,10 +210,11 @@ a {
 	margin: 0 0 12px;
 	color: var(--color-text);
 	font-family: var(--font-display);
-	font-size: clamp(2.55rem, 9vw, 4.35rem);
+	font-family: var(--font-body);
+	font-size: clamp(1.75rem, 5vw, 2rem);
 	font-weight: 700;
-	line-height: 0.98;
-	letter-spacing: -0.045em;
+	line-height: 1.15;
+	letter-spacing: -0.035em;
 }
 
 .content-page>p {
@@ -220,10 +261,10 @@ a {
 	width: 52px;
 	height: 52px;
 	border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
-	border-radius: 18px;
+	border-radius: var(--sim-radius-lg);
 	background: color-mix(in srgb, var(--color-primary-pale) 72%, var(--color-surface-strong));
 	color: var(--color-primary);
-	box-shadow: 0 16px 32px rgba(var(--color-shadow), 0.08);
+	box-shadow: var(--sim-shadow-card);
 	flex-shrink: 0;
 }
 
@@ -238,10 +279,10 @@ a {
 	width: 100%;
 	margin-top: 5px;
 	padding: 1.2em !important;
-	border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
-	border-radius: 24px;
-	background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-	box-shadow: 0 22px 52px rgba(var(--color-shadow), 0.08);
+	border: 1px solid var(--sim-outline);
+	border-radius: var(--sim-radius-lg);
+	background: var(--sim-surface);
+	box-shadow: var(--sim-shadow-card);
 	text-align: left;
 	color: var(--color-qr-dark);
 }
@@ -371,9 +412,9 @@ a {
 }
 
 .status-pill.confirmed {
-	border-color: color-mix(in srgb, var(--color-success) 40%, var(--color-border));
-	background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
-	color: var(--color-success);
+	border-color: color-mix(in srgb, var(--sim-success) 40%, var(--color-border));
+	background: color-mix(in srgb, var(--sim-success) 12%, var(--color-surface));
+	color: var(--sim-success);
 }
 
 @media (max-width: 420px) {
@@ -415,11 +456,25 @@ textarea {
 	width: 100%;
 	min-height: 48px;
 	border: 1px solid var(--color-border);
-	border-radius: 18px;
+	border-radius: var(--sim-radius-md);
 	padding: 10px 14px;
-	background: color-mix(in srgb, var(--color-surface-strong) 86%, #ffffff);
+	background: var(--sim-surface);
 	color: var(--color-text);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+	transition: border-color var(--sim-motion), box-shadow var(--sim-motion), background-color var(--sim-motion);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+	border-color: color-mix(in srgb, var(--color-primary) 38%, var(--sim-outline));
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--color-primary);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+	outline: none;
 }
 
 input[type='color'] {
@@ -453,26 +508,27 @@ textarea {
 .google-action {
 	display: inline-grid;
 	place-items: center;
-	min-height: 52px;
+	min-height: 48px;
 	border: 1px solid transparent;
-	border-radius: 999px;
+	border-radius: var(--sim-radius-md);
 	padding: 0 24px;
 	cursor: pointer;
-	font-weight: 850;
+	font-weight: 700;
+	transition: transform var(--sim-motion), background-color var(--sim-motion), border-color var(--sim-motion), box-shadow var(--sim-motion);
 }
 
 .primary-action {
 	margin-top: 24px;
 	background: var(--color-primary);
 	color: var(--color-primary-contrast);
-	box-shadow: 0 14px 32px rgba(var(--color-primary-rgb), 0.24);
+	box-shadow: none;
 }
 
 .secondary-action {
 	border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
 	background: color-mix(in srgb, var(--color-surface-strong) 68%, transparent);
 	color: var(--color-text);
-	box-shadow: 0 10px 24px rgba(var(--color-shadow), 0.06);
+	box-shadow: none;
 }
 
 button:disabled,
@@ -480,6 +536,18 @@ button:disabled,
 	opacity: 0.45;
 	cursor: not-allowed;
 	pointer-events: none;
+}
+
+.primary-action:not(:disabled):hover,
+.secondary-action:not(:disabled):hover,
+.google-action:not(:disabled):hover {
+	transform: translateY(-1px);
+}
+
+button:active:not(:disabled),
+.primary-action:active:not(:disabled),
+.secondary-action:active:not(:disabled) {
+	transform: scale(0.985);
 }
 
 .google-action {
@@ -506,13 +574,13 @@ button:disabled,
 }
 
 .success-state {
-	color: var(--color-success);
+	color: var(--sim-success);
 	font-weight: 700;
 	padding: 1em;
 }
 
 .error-state {
-	color: var(--color-danger);
+	color: var(--sim-error);
 	font-weight: 700;
 }
 
@@ -545,10 +613,10 @@ button:disabled,
 .admin-login {
 	width: 100%;
 	height: 100%;
-	max-width: 960px;
+	max-width: 1120px;
 	margin: 0 auto;
 	padding: 32px 20px calc(var(--bottom-nav-height) + 28px);
-	background: var(--color-background);
+	background: var(--sim-background);
 }
 
 .admin-login {
@@ -561,6 +629,27 @@ button:disabled,
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 	gap: 12px;
+}
+
+.admin-page > h1 {
+	margin-bottom: var(--sim-space-6);
+}
+
+.list-stack {
+	gap: var(--sim-space-3);
+	padding-top: 0;
+}
+
+.admin-list-card {
+	border-radius: var(--sim-radius-lg);
+}
+
+.empty-state {
+	padding: var(--sim-space-8) var(--sim-space-4);
+	border: 1px dashed var(--sim-outline);
+	border-radius: var(--sim-radius-lg);
+	color: var(--sim-text-muted);
+	text-align: center;
 }
 
 @media (min-width: 720px) {
@@ -583,5 +672,16 @@ button:disabled,
 
 	.compact-person-card {
 		padding-right: 150px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
 	}
 }

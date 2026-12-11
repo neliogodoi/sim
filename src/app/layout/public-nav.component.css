@@ -10,10 +10,8 @@
 	gap: 0;
 	height: var(--bottom-nav-height);
 	padding: 0 0 env(safe-area-inset-bottom);
-	border-top: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
-	background: color-mix(in srgb, var(--color-surface) 90%, transparent);
-	backdrop-filter: blur(16px);
-	box-shadow: 0 -10px 15px rgba(var(--color-shadow), 0.04);
+	border-top: 1px solid var(--sim-outline);
+	background: var(--sim-surface);
 }
 
 .public-nav a {
@@ -24,13 +22,13 @@
 	min-width: 0;
 	height: 100%;
 	border-radius: 0;
-	color: var(--color-text);
+	color: var(--sim-text-muted);
 	line-height: 1;
 }
 
 .public-nav a.active {
-	background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-	color: var(--color-text);
+	background: var(--sim-primary-container);
+	color: var(--sim-primary);
 }
 
 .nav-icon {
