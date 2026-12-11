@@ -1,10 +1,4 @@
 .dashboard-page {
-	--sim-background: #ffffff;
-	--sim-surface: #ffffff;
-	--sim-surface-variant: #f4f5f4;
-	--sim-outline: #e7e9e7;
-	--sim-text: #202923;
-	--sim-text-muted: #68716b;
 	display: grid;
 	gap: var(--sim-space-6);
 	min-height: 100%;
@@ -12,7 +6,7 @@
 	padding-bottom: calc(var(--bottom-nav-height) + var(--sim-space-8));
 	align-content: start;
 	color: var(--sim-text);
-	background: #ffffff;
+	background: var(--sim-background);
 }
 
 .dashboard-topbar {

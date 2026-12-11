@@ -3,13 +3,13 @@
 }
 
 .godparents-page {
-	--gp-bg: #f8f6f1;
-	--gp-surface: rgba(255, 255, 255, 0.88);
-	--gp-surface-soft: #f4f5ef;
-	--gp-primary-dark: color-mix(in srgb, var(--color-primary) 36%, #263522);
-	--gp-muted: color-mix(in srgb, var(--color-primary) 48%, #7e8579);
-	--gp-border: color-mix(in srgb, var(--color-primary) 10%, var(--color-border));
-	background: var(--gp-bg);
+	--gp-bg: #ffffff;
+	--gp-surface: #ffffff;
+	--gp-surface-soft: #f4f5f4;
+	--gp-primary-dark: var(--color-text);
+	--gp-muted: var(--color-muted);
+	--gp-border: var(--sim-outline);
+	background: var(--sim-background);
 	display: grid;
 	gap: 24px;
 	padding-top: 18px;

@@ -88,6 +88,8 @@ A tela de tema persiste `presetId: generated`, derivados, aliases legados (`seco
 
 Ícones em blocos de destaque usam `--sim-icon-color`, derivado da cor principal do tema, sobre o fundo neutro `--sim-icon-container`.
 
+As telas administrativas compartilham base branca, texto carvão e bordas neutras; a cor do casamento fica nos acentos e ações. As páginas públicas do casamento preservam o fundo e a paleta definidos pelos noivos.
+
 `toDisplayImageUrl` converte links reconhecidos do Google Drive em thumbnail; demais URLs são preservadas. Não é um validador de segurança de URLs.
 
 As regras, migração e limites remanescentes estão em [acesso e segurança](../../../docs/seguranca/README.md). O estado de cobrança é legível ao proprietário e não gravável pelo cliente; endpoints Asaas externos devem autenticá-lo e gravar por Admin SDK. Veja [integrações](../../environments/README.md).
