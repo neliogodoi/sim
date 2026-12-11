@@ -14,8 +14,8 @@ interface R2UploadResponse {
 }
 
 export class UploadDiagnosticError extends Error {
-	constructor(message: string, readonly reference: string) {
-		super(`${message} (referência ${reference})`);
+	constructor(message: string) {
+		super(message);
 		this.name = 'UploadDiagnosticError';
 	}
 }
@@ -125,7 +125,10 @@ export class R2UploadService {
 			});
 
 			if (!response.ok || !responseData.url) {
-				throw this.fail(diagnostic, 'server_rejected', responseData.error || 'Nao foi possivel enviar a imagem.', {
+				const message = response.status === 413
+					? 'A imagem deve ter no máximo 5 MB.'
+					: 'Não foi possível enviar a imagem agora. Tente novamente.';
+				throw this.fail(diagnostic, 'server_rejected', message, {
 					status: response.status,
 					contentType,
 					urlReturned: !!responseData.url,
@@ -207,7 +210,7 @@ export class R2UploadService {
 	): UploadDiagnosticError {
 		this.record(diagnostic, stage, data, true);
 		void this.submitRemote(diagnostic);
-		return new UploadDiagnosticError(message, diagnostic.reference);
+		return new UploadDiagnosticError(message);
 	}
 
 	private async submitRemote(diagnostic: UploadDiagnosticReport): Promise<void> {

@@ -56,6 +56,7 @@ Regras:
 
 - Nao expor campo de URL manual quando este componente for usado.
 - O upload deve ser tratado pela pagina via `(fileSelected)`.
+- Exibir mensagens de erro curtas junto ao campo; detalhes técnicos do upload ficam apenas nos diagnósticos remotos.
 
 ## PhotoActionCardComponent
 
