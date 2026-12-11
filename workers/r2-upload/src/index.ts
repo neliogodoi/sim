@@ -47,13 +47,17 @@ export default {
 		const declaredLength = request.headers.get('content-length');
 		const declaredBytes = declaredLength === null ? undefined : Number(declaredLength);
 		if (body.byteLength === 0) {
+			console.error('R2 image request body is empty', { declaredBytes: declaredBytes ?? null });
 			return json({ error: 'Image body is empty', expectedBytes: declaredBytes, receivedBytes: 0 }, 400, headers);
 		}
 		if (body.byteLength > MAX_UPLOAD_BYTES) {
 			return json({ error: 'Image must be smaller than 5 MB' }, 413, headers);
 		}
 		if (declaredBytes !== undefined && Number.isFinite(declaredBytes) && declaredBytes !== body.byteLength) {
-			return json({ error: 'Image body size does not match request size', expectedBytes: declaredBytes, receivedBytes: body.byteLength }, 400, headers);
+			console.warn('R2 image Content-Length differs from received body', {
+				declaredBytes,
+				receivedBytes: body.byteLength,
+			});
 		}
 
 		const key = `covers/${crypto.randomUUID()}.${extensionFromContentType(contentType)}`;
