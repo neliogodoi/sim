@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { Auth, authState } from '@angular/fire/auth';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, combineLatest, map, of, switchMap } from 'rxjs';
 
 import { DEFAULT_THEME_PRESET } from '../../../core/constants/theme-presets';
 import { scriptFontCssFamily } from '../../../core/constants/script-fonts';
@@ -36,6 +36,15 @@ export class DashboardPage {
 	);
 	protected readonly activeWedding$ = this.weddingContextService.activeWeddingId$.pipe(
 		switchMap((weddingId) => (weddingId ? this.weddingService.wedding$(weddingId) : of(undefined))),
+	);
+	protected readonly dashboardWedding$ = combineLatest([
+		this.weddingContextService.activeWeddingId$,
+		this.activeWedding$,
+		this.weddings$,
+	]).pipe(
+		map(([weddingId, wedding, weddings]) =>
+			wedding || weddings.find((candidate) => candidate.id === weddingId || candidate.slug === weddingId),
+		),
 	);
 	protected readonly weddingParty$ = this.weddingContextService.activeWeddingId$.pipe(
 		switchMap((weddingId) => (weddingId ? this.weddingService.weddingParty$(weddingId) : of([]))),
