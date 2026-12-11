@@ -40,6 +40,8 @@ Resposta de sucesso: JSON `{ "url": "https://..." }` ou texto começando por `ht
 
 O endpoint/Worker, bucket, autorização e CORS são externos. Para chamadas entre origens, o servidor precisa aceitar os headers usados pelo cliente. A validação de tamanho/tipo no navegador não substitui validação no servidor.
 
+Falhas de upload geram um diagnóstico remoto autenticado no Worker Cloudflare, armazenado no D1 por até 30 dias. O relatório registra somente metadados técnicos; a interface exibe uma referência e permite copiar o diagnóstico, sem incluir imagem, nome do arquivo ou token.
+
 ## Backend de cobrança Cloudflare
 
 O frontend usa `ASAAS_API_URL` como URL base do Worker Cloudflare. Implementação, configuração e fluxo de deploy estão em [workers/asaas](../../workers/asaas/README.md). O Worker valida o Firebase ID token em `Authorization: Bearer`, confere a propriedade do casamento, define o preço e fala com a API Asaas sem expor a chave no navegador.

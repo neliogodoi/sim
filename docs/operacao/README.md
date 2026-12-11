@@ -53,6 +53,7 @@ Para mudanças no frontend, a compilação é uma verificação básica; não va
 | Import de `environment.generated` ausente | Executar gerador ou usar scripts npm |
 | Upload não configurado | Variáveis R2 no build; endpoint não está neste repo |
 | Falha no upload | CORS, token, limite de 5 MiB, MIME, timeout e formato da resposta |
+| Diagnóstico de upload | Referência exibida no campo; consultar `upload_diagnostics` no D1 do Worker |
 | Checkout não inicia | `ASAAS_API_URL`, Worker ativo, token Firebase e secrets Asaas/Cloudflare |
 | Pagamento não libera painel | `billing/current`, D1, webhook `CHECKOUT_PAID` e token configurado no Asaas |
 | Lista vazia inesperada | Permissões, weddingId, rede; o serviço converte erros em lista vazia |

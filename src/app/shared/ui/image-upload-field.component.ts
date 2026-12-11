@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { latestUploadDiagnosticText } from '../../core/utils/upload-diagnostics';
 
 @Component({
 	selector: 'app-image-upload-field',
@@ -29,7 +30,16 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 			}
 
 			@if (error) {
-				<p class="ds-image-upload-error" role="alert">{{ error }}</p>
+				<div class="ds-image-upload-error" role="alert">
+					<p>{{ error }}</p>
+					<button class="ds-image-upload-diagnostic-copy" type="button" (click)="copyDiagnostics()">
+						{{ diagnosticCopyMessage || 'Copiar diagnóstico técnico' }}
+					</button>
+					<details>
+						<summary>Ver detalhes do envio</summary>
+						<pre>{{ latestDiagnosticText() }}</pre>
+					</details>
+				</div>
 			}
 		</div>
 	`,
@@ -115,9 +125,42 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 			}
 
 			.ds-image-upload-error {
+				display: grid;
+				gap: 8px;
 				margin: 0;
 				color: var(--color-danger, #a3212b);
 				font-weight: 700;
+			}
+
+			.ds-image-upload-error p {
+				margin: 0;
+			}
+
+			.ds-image-upload-diagnostic-copy,
+			.ds-image-upload-error summary {
+				width: fit-content;
+				padding: 6px 0;
+				border: 0;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				font-size: 0.82rem;
+				text-decoration: underline;
+				cursor: pointer;
+			}
+
+			.ds-image-upload-error pre {
+				max-height: 220px;
+				overflow: auto;
+				margin: 6px 0 0;
+				padding: 10px;
+				border-radius: 10px;
+				background: color-mix(in srgb, var(--color-surface-strong) 84%, transparent);
+				color: var(--color-text);
+				font-size: 0.7rem;
+				font-weight: 500;
+				white-space: pre-wrap;
+				word-break: break-word;
 			}
 
 			.ds-image-upload-empty:disabled,
@@ -137,4 +180,19 @@ export class ImageUploadFieldComponent {
 	@Input() uploading = false;
 	@Input() error = '';
 	@Output() readonly fileSelected = new EventEmitter<Event>();
+	protected diagnosticCopyMessage = '';
+
+	protected latestDiagnosticText(): string {
+		return latestUploadDiagnosticText();
+	}
+
+	protected async copyDiagnostics(): Promise<void> {
+		const text = latestUploadDiagnosticText();
+		try {
+			await navigator.clipboard.writeText(text);
+			this.diagnosticCopyMessage = 'Diagnóstico copiado';
+		} catch {
+			this.diagnosticCopyMessage = 'Abra os detalhes e copie o texto';
+		}
+	}
 }

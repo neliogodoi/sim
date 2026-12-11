@@ -12,6 +12,18 @@ Este Worker implementa `POST /checkout`, `POST /sync` e `POST /webhook`. Checkou
 - O webhook valida `asaas-access-token`, associa o ID de checkout a um registro criado pelo Worker, trata eventos repetidos por ID e ativa Premium somente em `CHECKOUT_PAID` com status `PAID`.
 - D1 mantém a associação de checkouts e IDs de eventos para idempotência. Credenciais de Firebase e Asaas são secrets; nunca as coloque no bundle Angular.
 
+## Diagnóstico remoto de uploads
+
+O endpoint autenticado `POST /upload-diagnostic` recebe relatórios de upload do frontend e grava no D1 `upload_diagnostics`. Registra referência, etapa, tipo/tamanho do arquivo, status HTTP e características técnicas do navegador/rede. Não armazena imagem, nome do arquivo, URL completa, token Firebase ou UID; o UID é usado apenas como hash para limitar o envio a 100 relatórios por hora. Relatórios com mais de 30 dias são removidos quando chega um novo registro.
+
+Quando um upload falha, o campo mostra uma referência e permite copiar o relatório técnico. Para localizar um relatório no D1:
+
+```bash
+npx wrangler d1 execute sim-asaas-billing --remote --config workers/asaas/wrangler.jsonc --command "SELECT reference, created_at, report_json FROM upload_diagnostics WHERE reference = 'REFERENCIA'"
+```
+
+O frontend envia o relatório usando o Firebase ID token e a URL base do Worker configurada em `ASAAS_API_URL`. O endpoint aceita origens HTTPS e exige autenticação; a lista de origens não substitui a autorização por token.
+
 ## Desenvolvimento local
 
 1. O Worker local valida tokens no Firebase configurado; a aplicação local usa os emuladores. Evite usar o Worker local para checkout se não quiser gravar estado de cobrança no Firestore real.

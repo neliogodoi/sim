@@ -33,6 +33,15 @@ interface PaymentsResponse {
 	data?: { id?: string; status?: string; value?: number }[];
 }
 
+interface UploadDiagnosticInput {
+	reference?: unknown;
+	startedAt?: unknown;
+	device?: unknown;
+	file?: unknown;
+	endpointOrigin?: unknown;
+	events?: unknown;
+}
+
 interface FirebaseServiceAccount {
 	type: string;
 	project_id: string;
@@ -64,15 +73,16 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
 	if (url.pathname === '/health' && request.method === 'GET') return json({ status: 'ok' });
 
 	if (request.method === 'OPTIONS') {
-		if (request.headers.get('Origin') !== env.APP_ORIGIN) return new Response(null, { status: 403 });
+		if (!isAllowedOrigin(request.headers.get('Origin'))) return new Response(null, { status: 403 });
 		return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 	}
 
 	if (url.pathname === '/webhook' && request.method === 'POST') return receiveWebhook(request, env);
-	if (request.headers.get('Origin') && request.headers.get('Origin') !== env.APP_ORIGIN) {
+	if (request.headers.get('Origin') && !isAllowedOrigin(request.headers.get('Origin'))) {
 		return json({ error: 'Origem não autorizada.' }, 403);
 	}
 
+	if (url.pathname === '/upload-diagnostic' && request.method === 'POST') return receiveUploadDiagnostic(request, env);
 	if (url.pathname === '/checkout' && request.method === 'POST') return createCheckout(request, env);
 	if (url.pathname === '/sync' && request.method === 'POST') return syncCheckout(request, env);
 	return json({ error: 'Rota não encontrada.' }, 404, corsHeaders(request, env));
@@ -83,8 +93,9 @@ async function createCheckout(request: Request, env: Env): Promise<Response> {
 	const input = await readJson<CheckoutInput>(request);
 	const weddingId = validWeddingId(input.weddingId);
 	const wedding = await requireWeddingOwner(weddingId, uid, env);
-	const successUrl = callbackUrl(input.successUrl, env.APP_ORIGIN, PAYMENT_SUCCESS_PATH);
-	const cancelUrl = callbackUrl(input.cancelUrl, env.APP_ORIGIN, PAYMENT_CANCEL_PATH);
+	const appOrigin = request.headers.get('Origin') || env.APP_ORIGIN;
+	const successUrl = callbackUrl(input.successUrl, appOrigin, PAYMENT_SUCCESS_PATH);
+	const cancelUrl = callbackUrl(input.cancelUrl, appOrigin, PAYMENT_CANCEL_PATH);
 	const externalReference = crypto.randomUUID();
 
 	const asaasResponse = await fetch(`${trimEnd(env.ASAAS_API_BASE_URL)}/checkouts`, {
@@ -167,6 +178,98 @@ async function receiveWebhook(request: Request, env: Env): Promise<Response> {
 	await env.BILLING_DB.prepare('INSERT INTO webhook_events (event_id, received_at) VALUES (?, ?)')
 		.bind(payload.id, new Date().toISOString()).run();
 	return json({ received: true });
+}
+
+async function receiveUploadDiagnostic(request: Request, env: Env): Promise<Response> {
+	const uid = await authenticateUser(request, env);
+	const report = sanitizeUploadDiagnostic(await readJson<UploadDiagnosticInput>(request));
+	const userHash = await hashValue(uid);
+	const now = new Date().toISOString();
+
+	await env.BILLING_DB.prepare("DELETE FROM upload_diagnostics WHERE julianday(created_at) < julianday('now', '-30 days')").run();
+	const recent = await env.BILLING_DB.prepare(
+		"SELECT COUNT(*) AS count FROM upload_diagnostics WHERE user_hash = ? AND julianday(created_at) >= julianday('now', '-1 hour')",
+	).bind(userHash).first<{ count: number }>();
+	if ((recent?.count || 0) >= 100) throw new HttpError(429, 'Limite temporário de diagnósticos atingido.');
+
+	await env.BILLING_DB.prepare(
+		'INSERT OR IGNORE INTO upload_diagnostics (reference, user_hash, created_at, report_json) VALUES (?, ?, ?, ?)',
+	).bind(report.reference, userHash, now, JSON.stringify(report)).run();
+	return json({ received: true }, 202, corsHeaders(request, env));
+}
+
+function sanitizeUploadDiagnostic(input: UploadDiagnosticInput): Record<string, unknown> {
+	if (!input || typeof input !== 'object' || typeof input.reference !== 'string' || !/^[A-Z0-9]{8,16}$/.test(input.reference)) {
+		throw new HttpError(400, 'Diagnóstico inválido.');
+	}
+	const device = asRecord(input.device);
+	const file = asRecord(input.file);
+	const allowedDataKeys = new Set([
+		'method', 'contentType', 'durationMs', 'status', 'ok', 'urlReturned', 'serverErrorReturned',
+		'errorName', 'online', 'maximumBytes', 'mimeAccepted', 'timeoutMs', 'width', 'height',
+		'urlConfigured', 'tokenConfigured', 'effectiveType', 'rtt', 'downlink', 'workerConfigured', 'authenticated',
+	]);
+	const events = Array.isArray(input.events) ? input.events.slice(-24).map((value) => {
+		const event = asRecord(value);
+		const data = asRecord(event.data);
+		const safeData: Record<string, string | number | boolean> = {};
+		for (const [key, value] of Object.entries(data)) {
+			if (!allowedDataKeys.has(key)) continue;
+			if (typeof value === 'string') safeData[key] = value.slice(0, 120);
+			else if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) safeData[key] = value;
+		}
+		return {
+			time: safeText(event.time, 40),
+			stage: safeText(event.stage, 40).replace(/[^a-zA-Z0-9_-]/g, ''),
+			data: safeData,
+		};
+	}) : [];
+
+	return {
+		reference: input.reference,
+		startedAt: safeText(input.startedAt, 40),
+		device: {
+			userAgent: safeText(device.userAgent, 500),
+			language: safeText(device.language, 24),
+			online: device.online === true,
+			effectiveType: safeText(device.effectiveType, 16),
+			rtt: safeNumber(device.rtt, 0, 120_000),
+			downlink: safeNumber(device.downlink, 0, 10_000),
+		},
+		file: {
+			type: safeText(file.type, 100),
+			sizeBytes: safeNumber(file.sizeBytes, 0, 100 * 1024 * 1024),
+		},
+		endpointOrigin: safeOrigin(input.endpointOrigin),
+		events,
+	};
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function safeText(value: unknown, maximumLength: number): string {
+	return typeof value === 'string' ? value.slice(0, maximumLength) : '';
+}
+
+function safeNumber(value: unknown, minimum: number, maximum: number): number | null {
+	return typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum ? value : null;
+}
+
+function safeOrigin(value: unknown): string | null {
+	if (typeof value !== 'string') return null;
+	try {
+		const parsed = new URL(value);
+		return parsed.origin === value ? parsed.origin : null;
+	} catch {
+		return null;
+	}
+}
+
+async function hashValue(value: string): Promise<string> {
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 async function authenticateUser(request: Request, env: Env): Promise<string> {
@@ -300,14 +403,24 @@ async function readJson<T>(request: Request): Promise<T> {
 
 function corsHeaders(request: Request, env: Env): HeadersInit {
 	const origin = request.headers.get('Origin');
-	if (origin !== env.APP_ORIGIN) return {};
+	if (!origin || !isAllowedOrigin(origin)) return {};
 	return {
-		'Access-Control-Allow-Origin': env.APP_ORIGIN,
+		'Access-Control-Allow-Origin': origin,
 		'Access-Control-Allow-Methods': 'POST, OPTIONS',
 		'Access-Control-Allow-Headers': 'Authorization, Content-Type',
 		'Access-Control-Max-Age': '86400',
 		Vary: 'Origin',
 	};
+}
+
+function isAllowedOrigin(origin: string | null): boolean {
+	if (!origin) return false;
+	try {
+		const parsed = new URL(origin);
+		return parsed.protocol === 'https:' || parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+	} catch {
+		return false;
+	}
 }
 
 function json(value: unknown, status = 200, headers: HeadersInit = {}): Response {
