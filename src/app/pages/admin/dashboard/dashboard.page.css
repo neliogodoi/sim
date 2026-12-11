@@ -1,4 +1,11 @@
 .dashboard-page {
+	--sim-background: #ffffff;
+	--sim-surface: #ffffff;
+	--sim-surface-variant: #f4f5f4;
+	--sim-outline: #e7e9e7;
+	--sim-primary-container: #f4f5f4;
+	--sim-text: #202923;
+	--sim-text-muted: #68716b;
 	display: grid;
 	gap: var(--sim-space-6);
 	min-height: 100%;
@@ -6,7 +13,7 @@
 	padding-bottom: calc(var(--bottom-nav-height) + var(--sim-space-8));
 	align-content: start;
 	color: var(--sim-text);
-	background: var(--sim-background);
+	background: #ffffff;
 }
 
 .dashboard-topbar {
@@ -50,8 +57,8 @@
 }
 
 .dashboard-topbar-action:hover:not(:disabled) {
-	background: var(--sim-primary-container);
-	color: var(--sim-primary);
+	background: #f4f5f4;
+	color: var(--sim-text);
 }
 
 .discreet-create-card {
@@ -81,7 +88,7 @@
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	background: var(--sim-primary-container);
+	background: #f7f8f7;
 }
 
 .dashboard-cover img {
@@ -89,14 +96,14 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	filter: saturate(0.9) contrast(0.98);
+	filter: saturate(0.78) contrast(1.02);
 }
 
 .dashboard-cover::after {
 	position: absolute;
 	inset: 0;
 	content: '';
-	background: color-mix(in srgb, var(--color-background) 86%, transparent);
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.68));
 }
 
 .dashboard-wedding-card-empty::before {
@@ -104,7 +111,7 @@
 	inset: 0;
 	z-index: -1;
 	content: '';
-	background: var(--sim-primary-container);
+	background: #f7f8f7;
 }
 
 .dashboard-floating-actions {
@@ -130,7 +137,7 @@
 }
 
 .dashboard-floating-action:hover:not(:disabled) {
-	background: var(--sim-primary-container);
+	background: #f4f5f4;
 	transform: translateY(-1px);
 }
 
@@ -218,7 +225,7 @@
 	border: 1px solid var(--sim-outline);
 	border-radius: var(--sim-radius-lg);
 	background: var(--sim-surface);
-	box-shadow: var(--sim-shadow-card);
+	box-shadow: 0 1px 2px rgba(25, 32, 27, 0.035);
 }
 
 .dashboard-summary-heading {
@@ -233,8 +240,8 @@
 	width: 28px;
 	height: 28px;
 	border-radius: 10px;
-	background: var(--sim-primary-container);
-	color: var(--sim-primary);
+	background: #f4f5f4;
+	color: var(--sim-text-muted);
 }
 
 .dashboard-summary-icon app-icon,
@@ -357,8 +364,8 @@
 	width: 38px;
 	height: 38px;
 	border-radius: var(--sim-radius-md);
-	background: var(--sim-primary-container);
-	color: var(--sim-primary);
+	background: #f4f5f4;
+	color: var(--sim-text-muted);
 }
 
 .dashboard-module-copy {
@@ -376,7 +383,7 @@
 .dashboard-module-link:hover,
 .dashboard-module-link:focus-visible {
 	border-color: color-mix(in srgb, var(--sim-primary) 42%, var(--sim-outline));
-	background: var(--sim-primary-container);
+	background: #fafbfa;
 	transform: translateY(-1px);
 }
 
@@ -401,7 +408,7 @@
 
 .wedding-select-card:hover {
 	border-color: color-mix(in srgb, var(--sim-primary) 42%, var(--sim-outline));
-	background: var(--sim-primary-container);
+	background: #fafbfa;
 }
 
 .wedding-select-card span {

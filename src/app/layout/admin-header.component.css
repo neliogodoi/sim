@@ -36,8 +36,8 @@
 }
 
 .admin-nav a.active {
-	background: var(--sim-primary-container);
-	color: var(--sim-primary);
+	background: #f3f4f3;
+	color: var(--sim-text);
 }
 
 .admin-nav button {
