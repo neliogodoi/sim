@@ -3,7 +3,6 @@
 	--sim-surface: #ffffff;
 	--sim-surface-variant: #f4f5f4;
 	--sim-outline: #e7e9e7;
-	--sim-primary-container: #f4f5f4;
 	--sim-text: #202923;
 	--sim-text-muted: #68716b;
 	display: grid;
@@ -77,7 +76,7 @@
 	padding: var(--sim-space-6);
 	border: 1px solid var(--sim-outline);
 	border-radius: 20px;
-	background: var(--sim-primary-container);
+	background: #ffffff;
 	color: var(--sim-text);
 }
 
@@ -240,8 +239,8 @@
 	width: 28px;
 	height: 28px;
 	border-radius: 10px;
-	background: #f4f5f4;
-	color: var(--sim-text-muted);
+	background: color-mix(in srgb, var(--sim-primary) 13%, #ffffff);
+	color: var(--sim-primary);
 }
 
 .dashboard-summary-icon app-icon,
@@ -364,8 +363,8 @@
 	width: 38px;
 	height: 38px;
 	border-radius: var(--sim-radius-md);
-	background: #f4f5f4;
-	color: var(--sim-text-muted);
+	background: color-mix(in srgb, var(--sim-primary) 13%, #ffffff);
+	color: var(--sim-primary);
 }
 
 .dashboard-module-copy {
