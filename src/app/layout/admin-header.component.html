@@ -4,18 +4,18 @@
     <nav class="admin-nav" aria-label="Administracao">
       <a [routerLink]="link('')" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" aria-label="Home">
         <app-icon class="nav-icon" name="home-outline" />
-        <span>Home</span>
+        <span>Início</span>
       </a>
       <a [routerLink]="link('convidados')" routerLinkActive="active" aria-label="Convidados">
         <app-icon class="nav-icon" name="people-outline" />
         <span>Convidados</span>
       </a>
-      <a [routerLink]="link('padrinhos')" routerLinkActive="active" aria-label="Padrinhos">
-        <app-icon class="nav-icon" name="heart-outline" />
-        <span>Padrinhos</span>
-      </a>
       <a [routerLink]="link('agenda')" routerLinkActive="active" aria-label="Agenda">
         <app-icon class="nav-icon" name="calendar-outline" />
         <span>Agenda</span>
+      </a>
+      <a [routerLink]="link('mais')" routerLinkActive="active" aria-label="Mais opções">
+        <app-icon class="nav-icon" name="menu-outline" />
+        <span>Mais</span>
       </a>
     </nav>

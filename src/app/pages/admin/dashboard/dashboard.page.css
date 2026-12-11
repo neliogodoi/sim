@@ -1,12 +1,57 @@
 .dashboard-page {
 	display: grid;
-	gap: var(--sim-space-8);
+	gap: var(--sim-space-6);
 	min-height: 100%;
 	padding-top: var(--sim-space-6);
 	padding-bottom: calc(var(--bottom-nav-height) + var(--sim-space-8));
 	align-content: start;
 	color: var(--sim-text);
 	background: var(--sim-background);
+}
+
+.dashboard-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sim-space-3);
+	min-height: 40px;
+}
+
+.dashboard-topbar h1 {
+	margin: 0;
+	color: var(--sim-text);
+	font-family: var(--font-body);
+	font-size: 1rem;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+.dashboard-topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--sim-space-2);
+}
+
+.dashboard-topbar-action {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border: 0;
+	border-radius: var(--sim-radius-md);
+	background: transparent;
+	color: var(--sim-text);
+	cursor: pointer;
+	transition: background-color var(--sim-motion), color var(--sim-motion);
+}
+
+.dashboard-topbar-action app-icon {
+	font-size: 19px;
+}
+
+.dashboard-topbar-action:hover:not(:disabled) {
+	background: var(--sim-primary-container);
+	color: var(--sim-primary);
 }
 
 .discreet-create-card {
@@ -17,15 +62,15 @@
 	position: relative;
 	isolation: isolate;
 	display: grid;
-	align-items: end;
+	align-items: center;
 	min-width: 0;
-	min-height: clamp(250px, 38vw, 380px);
+	min-height: clamp(210px, 28vw, 270px);
 	overflow: hidden;
 	margin: 0;
-	padding: var(--sim-space-8);
+	padding: var(--sim-space-6);
 	border: 1px solid var(--sim-outline);
 	border-radius: 20px;
-	background: var(--sim-surface-variant);
+	background: var(--sim-primary-container);
 	color: var(--sim-text);
 }
 
@@ -51,7 +96,7 @@
 	position: absolute;
 	inset: 0;
 	content: '';
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 15%, rgba(0, 0, 0, 0.08) 38%, color-mix(in srgb, var(--color-background) 93%, transparent) 100%);
+	background: color-mix(in srgb, var(--color-background) 86%, transparent);
 }
 
 .dashboard-wedding-card-empty::before {
@@ -59,7 +104,7 @@
 	inset: 0;
 	z-index: -1;
 	content: '';
-	background: linear-gradient(135deg, var(--sim-primary-container), var(--sim-background) 78%);
+	background: var(--sim-primary-container);
 }
 
 .dashboard-floating-actions {
@@ -103,6 +148,7 @@
 	width: 100%;
 	max-width: 700px;
 	margin: 0 auto;
+	align-content: center;
 	text-align: center;
 }
 
@@ -110,7 +156,7 @@
 	max-width: 100%;
 	margin: 0;
 	color: var(--sim-text);
-	font-size: clamp(2.35rem, 7vw, 4.25rem);
+	font-size: clamp(1.8rem, 6vw, 3.1rem);
 	font-weight: 400;
 	line-height: 0.98;
 	text-wrap: balance;
@@ -122,7 +168,7 @@
 	font-family: var(--font-body);
 	font-size: 0.8rem;
 	font-weight: 600;
-	letter-spacing: 0.1em;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
@@ -130,14 +176,14 @@
 	display: grid;
 	justify-items: center;
 	gap: var(--sim-space-1);
-	margin-bottom: var(--sim-space-2);
+	margin-top: var(--sim-space-1);
 	color: var(--sim-text);
 }
 
 .dashboard-countdown-block strong {
 	color: var(--sim-text);
 	font-family: var(--font-body);
-	font-size: clamp(2rem, 7vw, 3rem);
+	font-size: clamp(1.6rem, 5.5vw, 2.4rem);
 	font-weight: 700;
 	line-height: 1;
 	letter-spacing: -0.06em;
@@ -145,10 +191,9 @@
 
 .dashboard-countdown-block small {
 	color: var(--sim-text-muted);
-	font-size: 0.72rem;
+	font-size: 0.84rem;
 	font-weight: 600;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	letter-spacing: 0;
 }
 
 .dashboard-overview-section,
@@ -165,9 +210,9 @@
 
 .dashboard-summary-card {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	align-items: start;
-	gap: var(--sim-space-3);
+	grid-template-columns: 1fr;
+	align-content: start;
+	gap: var(--sim-space-2);
 	min-width: 0;
 	padding: var(--sim-space-4);
 	border: 1px solid var(--sim-outline);
@@ -176,12 +221,18 @@
 	box-shadow: var(--sim-shadow-card);
 }
 
+.dashboard-summary-heading {
+	display: flex;
+	align-items: center;
+	gap: var(--sim-space-2);
+}
+
 .dashboard-summary-icon {
 	display: grid;
 	place-items: center;
-	width: 36px;
-	height: 36px;
-	border-radius: var(--sim-radius-md);
+	width: 28px;
+	height: 28px;
+	border-radius: 10px;
 	background: var(--sim-primary-container);
 	color: var(--sim-primary);
 }
@@ -205,15 +256,15 @@
 
 .dashboard-summary-title {
 	color: var(--sim-text-muted);
-	font-size: 0.82rem;
-	font-weight: 600;
+	font-size: 0.88rem;
+	font-weight: 500;
 }
 
 .dashboard-summary-value {
 	margin: 1px 0;
 	color: var(--sim-text);
 	font-family: var(--font-body);
-	font-size: clamp(1.75rem, 5vw, 2.25rem);
+	font-size: clamp(1.8rem, 5vw, 2.2rem);
 	font-weight: 700;
 	line-height: 1;
 	letter-spacing: -0.05em;
@@ -241,9 +292,18 @@
 }
 
 .dashboard-summary-progress-label {
+	display: flex;
+	justify-content: flex-end;
 	color: var(--sim-text-muted);
 	font-size: 0.7rem;
 	font-weight: 600;
+}
+
+.dashboard-section-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sim-space-3);
 }
 
 .dashboard-section-heading h2,
@@ -255,6 +315,18 @@
 	font-weight: 650;
 	line-height: 1.25;
 	letter-spacing: -0.025em;
+}
+
+.dashboard-details-link {
+	color: var(--sim-text-muted);
+	font-size: 0.76rem;
+	font-weight: 500;
+}
+
+.dashboard-details-link:hover {
+	color: var(--sim-primary);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .dashboard-module-list {
@@ -342,7 +414,7 @@
 
 @media (min-width: 900px) {
 	.dashboard-page {
-		gap: var(--sim-space-8);
+		gap: var(--sim-space-6);
 		padding-top: var(--sim-space-8);
 	}
 
@@ -364,7 +436,7 @@
 	}
 
 	.dashboard-wedding-card {
-		min-height: 270px;
+		min-height: 210px;
 		padding: var(--sim-space-6) var(--sim-space-4);
 		border-radius: var(--sim-radius-lg);
 	}

@@ -132,7 +132,7 @@ export class DashboardPage {
 			return 'Esse momento ja ficou na memoria';
 		}
 
-		return days === 1 ? 'dia para o SIM' : `dias para o SIM`;
+		return days === 1 ? 'Dia para o nosso sim' : 'Dias para o nosso sim';
 	}
 
 	protected countdownValue(eventDate?: string): string {

@@ -5,6 +5,26 @@
 @let guests = guests$ | async;
 
 <main class="admin-page dashboard-page">
+	<header class="dashboard-topbar">
+		<h1>Nosso casamento</h1>
+		<div class="dashboard-topbar-actions" aria-label="Ações do casamento">
+			@if (wedding) {
+			<button class="dashboard-topbar-action" type="button" [disabled]="isDemoMode()"
+				(click)="shareWedding(wedding)" aria-label="Compartilhar site do casamento">
+				<app-icon name="share-social-outline" />
+			</button>
+			}
+		<a class="dashboard-topbar-action" [routerLink]="isDemoMode() ? null : adminLink('configuracoes')"
+			[class.demo-disabled]="isDemoMode()" [attr.aria-disabled]="isDemoMode()" aria-label="Configurações do casamento">
+			<app-icon name="settings-outline" />
+		</a>
+		<button class="dashboard-topbar-action" type="button" [disabled]="isDemoMode()"
+			(click)="toggleCreateWedding()" aria-label="Criar outro casamento">
+			<app-icon name="add-outline" />
+		</button>
+		</div>
+	</header>
+
 	@if (isCreateFormOpen) {
 	<section class="form-card discreet-create-card">
 		<label>
@@ -17,66 +37,55 @@
 
 	@if (wedding) {
 	<section class="dashboard-wedding-card" [class.dashboard-wedding-card-empty]="!wedding.coverImageUrl">
-		<div class="dashboard-floating-actions" aria-label="Ações rápidas do painel">
-			<button class="dashboard-floating-action" type="button" [disabled]="isDemoMode()"
-				(click)="shareWedding(wedding)" aria-label="Compartilhar">
-				<app-icon name="share-social-outline" />
-			</button>
-			<button class="dashboard-floating-action" type="button" [disabled]="isDemoMode()"
-				(click)="toggleCreateWedding()" aria-label="Novo casamento">
-				<app-icon name="add-outline" />
-			</button>
-		</div>
 		<div class="dashboard-cover">
 			@if (wedding.coverImageUrl) {
 			<img [src]="imageUrl(wedding.coverImageUrl)" [alt]="wedding.coupleNames" />
 			}
 		</div>
 		<div class="dashboard-wedding-copy">
+			<p class="dashboard-wedding-date">{{ formattedEventDate(wedding.eventDate) }}</p>
+			<h2 [style.font-family]="scriptFontCssFamily(wedding)">{{ wedding.coupleNames || wedding.slug || wedding.id
+				}}</h2>
 			<div class="dashboard-countdown-block" aria-label="Contagem regressiva">
 				<strong>{{ countdownValue(wedding.eventDate) }}</strong>
 				<small>{{ countdownLabel(wedding.eventDate) }}</small>
 			</div>
-			<h2 [style.font-family]="scriptFontCssFamily(wedding)">{{ wedding.coupleNames || wedding.slug || wedding.id
-				}}</h2>
-			<p class="dashboard-wedding-date">{{ formattedEventDate(wedding.eventDate) }}</p>
-
-
 		</div>
 	</section>
 	}
 
 	<section class="dashboard-overview-section">
 		<div class="dashboard-section-heading">
-			<h2>Resumo do casamento</h2>
+			<h2>Visão geral</h2>
+			<a class="dashboard-details-link" [routerLink]="adminLink('relatorio')">Ver detalhes</a>
 		</div>
 		<div class="dashboard-summary" aria-label="Resumo do casamento">
 			<div class="dashboard-summary-card">
-				<div class="dashboard-summary-icon" aria-hidden="true">
-					<app-icon name="people-outline" />
+				<div class="dashboard-summary-heading">
+					<div class="dashboard-summary-icon" aria-hidden="true"><app-icon name="people-outline" /></div>
+					<p class="dashboard-summary-title">Convidados</p>
 				</div>
 				<div class="dashboard-summary-content">
-					<p class="dashboard-summary-title">Convidados</p>
 					<p class="dashboard-summary-value">{{ totalGuests(guests) }}</p>
-					<p class="dashboard-summary-description">{{ confirmedGuests(guests) }} confirmações</p>
+					<p class="dashboard-summary-description">{{ confirmedGuests(guests) }} confirmados</p>
 					<div class="dashboard-progress" aria-hidden="true">
 						<div class="dashboard-progress-bar" [style.width.%]="guestConfirmationRate(guests)"></div>
 					</div>
-					<p class="dashboard-summary-progress-label">{{ guestConfirmationRate(guests) }}%</p>
+					<p class="dashboard-summary-progress-label"><span>{{ guestConfirmationRate(guests) }}%</span></p>
 				</div>
 			</div>
 			<div class="dashboard-summary-card">
-				<div class="dashboard-summary-icon" aria-hidden="true">
-					<app-icon name="heart-outline" />
+				<div class="dashboard-summary-heading">
+					<div class="dashboard-summary-icon" aria-hidden="true"><app-icon name="heart-outline" /></div>
+					<p class="dashboard-summary-title">Padrinhos</p>
 				</div>
 				<div class="dashboard-summary-content">
-					<p class="dashboard-summary-title">Padrinhos</p>
 					<p class="dashboard-summary-value">{{ party?.length || 0 }}</p>
-					<p class="dashboard-summary-description">{{ acceptedWeddingParty(party) }} confirmações</p>
+					<p class="dashboard-summary-description">{{ acceptedWeddingParty(party) }} confirmados</p>
 					<div class="dashboard-progress" aria-hidden="true">
 						<div class="dashboard-progress-bar" [style.width.%]="partyConfirmationRate(party)"></div>
 					</div>
-					<p class="dashboard-summary-progress-label">{{ partyConfirmationRate(party) }}%</p>
+					<p class="dashboard-summary-progress-label"><span>{{ partyConfirmationRate(party) }}%</span></p>
 				</div>
 			</div>
 		</div>
@@ -126,24 +135,6 @@
 				<div class="dashboard-module-copy">
 					<span>Músicas</span>
 				</div>
-			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('fornecedores')" aria-label="Fornecedores">
-				<div class="dashboard-module-icon" aria-hidden="true">
-					<app-icon name="briefcase-outline" />
-				</div>
-				<div class="dashboard-module-copy"><span>Fornecedores</span></div>
-			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('pessoas')" aria-label="Pessoas especiais">
-				<div class="dashboard-module-icon" aria-hidden="true">
-					<app-icon name="person-outline" />
-				</div>
-				<div class="dashboard-module-copy"><span>Pessoas especiais</span></div>
-			</a>
-			<a class="dashboard-module-link" [routerLink]="adminLink('recados')" aria-label="Recados dos convidados">
-				<div class="dashboard-module-icon" aria-hidden="true">
-					<app-icon name="chatbubble-outline" />
-				</div>
-				<div class="dashboard-module-copy"><span>Recados</span></div>
 			</a>
 			<a class="dashboard-module-link" [routerLink]="adminLink('mais')" [class.demo-disabled]="isDemoMode()"
 				[attr.aria-disabled]="isDemoMode()" aria-label="Mais opções, tema e configurações">
