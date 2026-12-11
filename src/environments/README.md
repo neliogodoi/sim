@@ -33,12 +33,12 @@ POST <R2_UPLOAD_URL>
 content-type: <MIME do arquivo>
 x-upload-token: <token configurado>
 
-<bytes do arquivo; não é multipart/form-data>
+<ArrayBuffer com os bytes do arquivo; não é multipart/form-data>
 ```
 
-Resposta de sucesso: JSON `{ "url": "https://..." }` ou texto começando por `http`. A requisição deve retornar status HTTP de sucesso e uma URL. Erros JSON podem fornecer `error`.
+Resposta de sucesso: JSON `{ "key": "covers/...", "url": "https://...", "sizeBytes": 123 }` ou, para compatibilidade, texto começando por `http`. A requisição deve retornar status HTTP de sucesso e uma URL. O Worker compara os bytes recebidos aos gravados no R2 e rejeita corpo vazio ou divergente; erros JSON podem informar `expectedBytes`, `receivedBytes` e `storedBytes`.
 
-O endpoint/Worker, bucket, autorização e CORS são externos. Para chamadas entre origens, o servidor precisa aceitar os headers usados pelo cliente. A validação de tamanho/tipo no navegador não substitui validação no servidor.
+O código do Worker, bucket, autorização e CORS estão em [workers/r2-upload](../../workers/r2-upload/README.md). Para chamadas entre origens, o servidor aceita apenas as origens configuradas. A validação de tamanho/tipo no navegador não substitui validação no servidor.
 
 Falhas de upload geram um diagnóstico remoto autenticado no Worker Cloudflare, armazenado no D1 por até 30 dias. O relatório registra somente metadados técnicos; a interface exibe uma referência e permite copiar o diagnóstico, sem incluir imagem, nome do arquivo ou token.
 

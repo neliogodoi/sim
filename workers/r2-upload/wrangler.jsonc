@@ -1,0 +1,17 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "sim",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-11",
+	"keep_vars": true,
+	"workers_dev": true,
+	"r2_buckets": [
+		{
+			"binding": "SIM_BUCKET",
+			"bucket_name": "sim"
+		}
+	],
+	"secrets": {
+		"required": ["UPLOAD_TOKEN"]
+	}
+}

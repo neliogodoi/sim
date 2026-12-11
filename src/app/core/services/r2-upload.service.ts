@@ -5,7 +5,12 @@ import { UploadDiagnosticReport, saveUploadDiagnostic } from '../utils/upload-di
 import { environment } from '../../../environments/environment';
 
 interface R2UploadResponse {
-	url: string;
+	url?: string;
+	error?: string;
+	expectedBytes?: number;
+	receivedBytes?: number;
+	storedBytes?: number;
+	sizeBytes?: number;
 }
 
 export class UploadDiagnosticError extends Error {
@@ -53,10 +58,31 @@ export class R2UploadService {
 				});
 			}
 
+			let body: ArrayBuffer;
+			try {
+				body = await file.arrayBuffer();
+			} catch (error) {
+				throw this.fail(diagnostic, 'body_read_failed', 'Não foi possível ler a imagem no aparelho. Selecione o arquivo novamente.', {
+					errorName: error instanceof Error ? error.name : typeof error,
+					fileBytes: file.size,
+				});
+			}
+
+			if (body.byteLength !== file.size) {
+				throw this.fail(diagnostic, 'body_size_mismatch', 'A imagem foi lida incompleta no aparelho. Selecione o arquivo novamente.', {
+					fileBytes: file.size,
+					bodyBytes: body.byteLength,
+				});
+			}
 			const abortController = new AbortController();
 			const timeoutId = window.setTimeout(() => abortController.abort(), 30_000);
 			const requestStartedAt = performance.now();
-			this.record(diagnostic, 'request_started', { method: 'POST', contentType: file.type });
+
+			this.record(diagnostic, 'request_started', {
+				method: 'POST',
+				contentType: file.type,
+				bodyBytes: body.byteLength,
+			});
 
 			let response: Response;
 			try {
@@ -66,7 +92,7 @@ export class R2UploadService {
 						'content-type': file.type,
 						'x-upload-token': uploadToken,
 					},
-					body: file,
+					body,
 					signal: abortController.signal,
 				});
 			} catch (error) {
@@ -103,6 +129,15 @@ export class R2UploadService {
 					status: response.status,
 					contentType,
 					urlReturned: !!responseData.url,
+					...(responseData.expectedBytes === undefined ? {} : { expectedBytes: responseData.expectedBytes }),
+					...(responseData.receivedBytes === undefined ? {} : { receivedBytes: responseData.receivedBytes }),
+					...(responseData.storedBytes === undefined ? {} : { storedBytes: responseData.storedBytes }),
+				});
+			}
+			if (responseData.sizeBytes !== undefined && responseData.sizeBytes !== file.size) {
+				throw this.fail(diagnostic, 'server_size_mismatch', 'A imagem foi gravada incompleta. Tente enviar novamente.', {
+					fileBytes: file.size,
+					storedBytes: responseData.sizeBytes,
 				});
 			}
 

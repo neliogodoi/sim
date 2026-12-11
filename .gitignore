@@ -37,6 +37,8 @@ workers/asaas/.cloudflare-secrets*
 !workers/asaas/.cloudflare-secrets.example
 workers/asaas/.wrangler/
 workers/asaas/*firebase-adminsdk*.json
+workers/r2-upload/.dev.vars*
+!workers/r2-upload/.dev.vars.example
 src/environments/environment.generated.ts
 /.angular/cache
 /.firebase

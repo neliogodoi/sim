@@ -17,6 +17,7 @@ Esta documentação descreve o código do repositório, revisado em 28/09/2026. 
 | [Componentes de UI](src/app/shared/ui/README.md) | Componentes reutilizáveis e contratos |
 | [Configuração e integrações](src/environments/README.md) | Firebase, variáveis, R2 e Asaas |
 | [Backend Asaas Cloudflare](workers/asaas/README.md) | Worker de cobrança, D1, secrets e implantação |
+| [Worker de upload R2](workers/r2-upload/README.md) | Upload de imagens, validação do corpo e deploy |
 | [Scripts](scripts/README.md) | Geração da configuração de ambiente e comandos auxiliares |
 | [Arquivos públicos](public/README.md) | Fontes, imagens, SVG de convite e PWA |
 | [Operação e validação](docs/operacao/README.md) | Execução, build, deploy, verificação e diagnóstico |

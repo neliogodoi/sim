@@ -208,6 +208,7 @@ function sanitizeUploadDiagnostic(input: UploadDiagnosticInput): Record<string, 
 		'method', 'contentType', 'durationMs', 'status', 'ok', 'urlReturned', 'serverErrorReturned',
 		'errorName', 'online', 'maximumBytes', 'mimeAccepted', 'timeoutMs', 'width', 'height',
 		'urlConfigured', 'tokenConfigured', 'effectiveType', 'rtt', 'downlink', 'workerConfigured', 'authenticated',
+		'bodyBytes', 'fileBytes', 'expectedBytes', 'receivedBytes', 'storedBytes', 'sizeBytes',
 	]);
 	const events = Array.isArray(input.events) ? input.events.slice(-24).map((value) => {
 		const event = asRecord(value);
